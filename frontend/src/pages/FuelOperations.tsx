@@ -139,7 +139,7 @@ export default function FuelOperations() {
       {/* Site Selector control bar */}
       <div style={styles.controlBar} className="card no-print">
         <div style={styles.selectorGroup}>
-          <label style={styles.selectorLabel}>Select Monitoring Site:</label>
+          <label style={styles.selectorLabel}>Tower:</label>
           <select
             value={selectedTowerId}
             onChange={(e) => setSelectedTowerId(e.target.value)}
@@ -155,7 +155,7 @@ export default function FuelOperations() {
 
         {currentTower && (
           <div style={styles.siteOverviewBadge}>
-            <span style={styles.badgeLabel}>Asset State:</span>
+            <span style={styles.badgeLabel}>Status:</span>
             <StatusBadge status={currentTower.status} />
           </div>
         )}
@@ -163,7 +163,7 @@ export default function FuelOperations() {
 
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-          <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>DECRYPTING FUEL INVENTORY MATRIX...</h3>
+          <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
         </div>
       ) : (
         <div style={styles.splitLayout}>
@@ -173,7 +173,7 @@ export default function FuelOperations() {
             
             <div style={styles.kpiGrid}>
               <KPICard
-                title="Diesel Remaining"
+                title="Fuel left"
                 value={`${currentFuelPct}%`}
                 unit={`/ ${currentFuelLiters} L`}
                 icon={<Flame size={20} />}
@@ -181,7 +181,7 @@ export default function FuelOperations() {
                 subtext={`Total Tank Capacity: ${fuelCapacityLiters}L`}
               />
               <KPICard
-                title="Est. Depletion ETA"
+                title="Fuel runs out in"
                 value={daysRemaining > 90 ? 'Stable (Grid)' : `${daysRemaining} Days`}
                 trend={{
                   value: `${generatorHoursPerDay.toFixed(1)} hrs/day`,
@@ -193,7 +193,7 @@ export default function FuelOperations() {
                 subtext="Generator runtime consumption average"
               />
               <KPICard
-                title="Refill Recommendation"
+                title="Refill needed"
                 value={`${litersNeeded} Liters`}
                 trend={{ value: `Est. Cost: K${Math.round(costEstimateZMW).toLocaleString()}`, direction: 'neutral', label: 'ZMW' }}
                 icon={<DollarSign size={20} />}
@@ -205,14 +205,13 @@ export default function FuelOperations() {
             {/* Consumption Trend Line Chart */}
             <div className="card">
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Diesel Fuel Level Trend (7 Days)</h3>
-                <span style={styles.cardTag} className="font-mono">Sensor Ingest</span>
+                <h3 style={styles.cardTitle}>Fuel level, 7 days</h3>
               </div>
               <div style={styles.chartWrapper}>
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData} margin={{ left: -15, right: 10, top: 15, bottom: 5 }}>
                     <XAxis dataKey="time" hide />
-                    <YAxis unit="%" domain={[0, 100]} style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                    <YAxis unit="%" domain={[0, 100]} style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                     <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }} />
                     <Area
                       type="monotone"
@@ -233,22 +232,14 @@ export default function FuelOperations() {
               <div style={styles.cardHeader}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Activity size={16} color="var(--accent-primary)" />
-                  <h3 style={styles.cardTitle}>Generator Operational Diagnostics</h3>
+                  <h3 style={styles.cardTitle}>Generator</h3>
                 </div>
               </div>
 
               <div style={styles.genMetricsGrid}>
                 <div style={styles.genParamItem}>
-                  <span style={styles.genParamLabel}>Starter Relay Health</span>
-                  <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--accent-success)' }}>{generatorHealth}% Optimal</span>
-                </div>
-                <div style={styles.genParamItem}>
-                  <span style={styles.genParamLabel}>Start/Stop Frequency</span>
-                  <span style={{ fontSize: '18px', fontWeight: 'bold' }}>{totalGeneratorRuns} Ticks</span>
-                </div>
-                <div style={styles.genParamItem}>
-                  <span style={styles.genParamLabel}>Next Scheduled Service</span>
-                  <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--accent-warning)' }}>42.5 Hrs</span>
+                  <span style={styles.genParamLabel}>Readings with the generator on</span>
+                  <span style={{ fontSize: '18px', fontWeight: 'bold' }}>{totalGeneratorRuns}</span>
                 </div>
               </div>
             </div>
@@ -263,24 +254,24 @@ export default function FuelOperations() {
               <div style={styles.cardHeader}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Cpu size={18} color="var(--accent-primary)" />
-                  <h3 style={styles.cardTitle}>AI Fuel Anomaly Detector</h3>
+                  <h3 style={styles.cardTitle}>Fuel loss check</h3>
                 </div>
-                <span className="font-mono" style={{ ...styles.cardTag, backgroundColor: riskScore > 75 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)', color: riskScore > 75 ? 'var(--accent-danger)' : 'var(--accent-success)' }}>
+                <span className="num" style={{ ...styles.cardTag, backgroundColor: riskScore > 75 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)', color: riskScore > 75 ? 'var(--accent-danger)' : 'var(--accent-success)' }}>
                   {riskStatus}
                 </span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '20px 0', gap: '8px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>THEFT PROBABILITY RISK</span>
-                <span style={{ fontSize: '38px', fontWeight: 900, color: riskScore > 75 ? 'var(--accent-danger)' : 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Chance of theft</span>
+                <span style={{ fontSize: '38px', fontWeight: 700, color: riskScore > 75 ? 'var(--accent-danger)' : 'var(--text-secondary)', fontFamily: 'var(--num)' }}>
                   {riskScore}%
                 </span>
-                <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>CONFIDENCE LEVEL: {activeTheftAlert ? 'HIGH (98%)' : 'NOMINAL'}</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>CONFIDENCE LEVEL: {activeTheftAlert ? 'HIGH (98%)' : 'NOMINAL'}</span>
               </div>
 
               {/* Anomaly triggers listing */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <h4 style={styles.investigationTitle}>Active Anomaly Warnings</h4>
+                <h4 style={styles.investigationTitle}>Open fuel warnings</h4>
                 {theftAlerts.length === 0 ? (
                   <div style={styles.anomalyClear}>
                     <ShieldCheck size={20} color="var(--accent-success)" />
@@ -289,9 +280,9 @@ export default function FuelOperations() {
                 ) : (
                   theftAlerts.map(alert => (
                     <div key={alert.id} style={{ ...styles.anomalyItem, opacity: alert.isAcknowledged ? 0.6 : 1 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: 'bold', color: 'var(--accent-danger)' }}>
-                        <span>⚠️ RAPID DECOMPRESSION DROP</span>
-                        <span className="font-mono">{new Date(alert.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold', color: 'var(--accent-danger)' }}>
+                        <span>Sudden fuel drop</span>
+                        <span className="num">{new Date(alert.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                       <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px', lineHeight: 1.4 }}>{alert.message}</p>
                     </div>
@@ -302,20 +293,20 @@ export default function FuelOperations() {
 
             {/* AI Investigation Recommendations checklist */}
             <div className="card">
-              <h3 style={styles.cardTitle}>Guided Investigation Guidelines</h3>
+              <h3 style={styles.cardTitle}>What to check</h3>
               <div style={styles.guidelinesList}>
                 <div style={styles.guidelineItem}>
                   <div style={styles.guidelineNum}>1</div>
                   <div style={styles.guidelineText}>
-                    <b>Check CCTV Playback</b>
-                    <span>Verify gate surveillance loops (SURV-CAM-01/02) for vehicle swiping or unauthorized night entries during the drop tick.</span>
+                    <b>Check the site log</b>
+                    <span>Ask the guard who visited around the time the fuel dropped.</span>
                   </div>
                 </div>
 
                 <div style={styles.guidelineItem}>
                   <div style={styles.guidelineNum}>2</div>
                   <div style={styles.guidelineText}>
-                    <b>Correlate Generator State</b>
+                    <b>Check the generator</b>
                     <span>Ensure the generator starter relay did NOT turn on. Standard consumption is 2L/hr; drops &gt; 10L point to manual drainage.</span>
                   </div>
                 </div>
@@ -323,7 +314,7 @@ export default function FuelOperations() {
                 <div style={styles.guidelineItem}>
                   <div style={styles.guidelineNum}>3</div>
                   <div style={styles.guidelineText}>
-                    <b>Dispatch Local Patrol</b>
+                    <b>Send someone</b>
                     <span>Deploy coordinate team or field engineer to lock enclosure gate locks and check fuel level sensor valves.</span>
                   </div>
                 </div>
@@ -360,7 +351,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   selector: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -414,15 +405,13 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   chartWrapper: {
     height: '180px',
@@ -440,20 +429,17 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '4px',
     backgroundColor: 'var(--bg-primary)',
     padding: '12px 16px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)'
   },
   genParamLabel: {
-    fontSize: '11.5px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase'
   },
   investigationTitle: {
-    fontSize: '11.5px',
+    fontSize: '12px',
     fontWeight: 'bold',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
     borderBottom: '1px dashed var(--border-subtle)',
     paddingBottom: '4px'
   },
@@ -466,7 +452,7 @@ const styles: Record<string, React.CSSProperties> = {
   anomalyItem: {
     padding: '10px 14px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     borderLeft: '4px solid var(--accent-danger)'
   },

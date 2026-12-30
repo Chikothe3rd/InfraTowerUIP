@@ -193,7 +193,7 @@ export default function PowerOperations() {
       {/* Site Selector control bar */}
       <div style={styles.controlBar} className="card no-print">
         <div style={styles.selectorGroup}>
-          <label style={styles.selectorLabel}>Select Tower Station:</label>
+          <label style={styles.selectorLabel}>Tower:</label>
           <select
             value={selectedTowerId}
             onChange={(e) => setSelectedTowerId(e.target.value)}
@@ -209,15 +209,14 @@ export default function PowerOperations() {
 
         {currentTower && (
           <div style={styles.siteOverviewBadge}>
-            <span style={styles.badgeLabel}>Active Infeed:</span>
+            <span style={styles.badgeLabel}>Now on:</span>
             <span style={{
               fontSize: '12px',
               fontWeight: 'bold',
-              textTransform: 'uppercase',
               color: currentTower.powerSource === 'GRID' ? '#3B82F6' : (currentTower.powerSource === 'SOLAR' ? '#10B981' : '#F59E0B'),
               backgroundColor: currentTower.powerSource === 'GRID' ? 'rgba(59, 130, 246, 0.1)' : (currentTower.powerSource === 'SOLAR' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)'),
               padding: '4px 10px',
-              borderRadius: '12px',
+              borderRadius: 'var(--radius)',
               border: `1px solid ${currentTower.powerSource === 'GRID' ? 'rgba(59, 130, 246, 0.3)' : (currentTower.powerSource === 'SOLAR' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)')}`
             }}>
               {currentTower.powerSource}
@@ -228,7 +227,7 @@ export default function PowerOperations() {
 
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-          <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>CALCULATING ENERGY telemetry MATRIX...</h3>
+          <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
         </div>
       ) : (
         <div style={styles.splitLayout}>
@@ -239,8 +238,7 @@ export default function PowerOperations() {
             {/* Automatic Source Switching Schematic (SVG flow graph) */}
             <div className="card">
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Automatic Switching Infeed Schematic</h3>
-                <span style={styles.cardTag} className="font-mono">LIVE RELAY STATE</span>
+                <h3 style={styles.cardTitle}>Power path</h3>
               </div>
 
               {/* Central SVG diagram */}
@@ -324,9 +322,8 @@ export default function PowerOperations() {
               <div style={styles.cardHeader}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Clock size={16} color="var(--accent-warning)" />
-                  <h3 style={styles.cardTitle}>Automatic Switching Timeline Logs</h3>
+                  <h3 style={styles.cardTitle}>Power source changes</h3>
                 </div>
-                <span style={styles.cardTag} className="font-mono">INGEST SYSTEM</span>
               </div>
 
               <div style={styles.switchLogsList}>
@@ -334,9 +331,9 @@ export default function PowerOperations() {
                   <div key={log.id} style={styles.switchLogItem}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                       <span style={{ fontSize: '13px', fontWeight: 'bold' }}>
-                        {log.from} ➜ {log.to}
+                        {log.from} to {log.to}
                       </span>
-                      <span className="font-mono" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{log.time}</span>
+                      <span className="num" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{log.time}</span>
                     </div>
                     <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0' }}>
                       Reason: <b>{log.reason}</b> | Switch duration: <b>{log.duration}</b>
@@ -354,7 +351,7 @@ export default function PowerOperations() {
             {/* Live details indicators */}
             <div style={styles.kpiGrid}>
               <KPICard
-                title="Active Grid Load"
+                title="Grid"
                 value={`${gridLoad.toFixed(1)} kW`}
                 trend={{ value: 'Voltage: 232V', direction: gridLoad > 0 ? 'neutral' : 'down', label: 'Infeed' }}
                 icon={<Power size={18} />}
@@ -362,15 +359,15 @@ export default function PowerOperations() {
                 subtext="National Grid Bus Connection"
               />
               <KPICard
-                title="Solar Generation"
+                title="Solar"
                 value={`${solarGen.toFixed(1)} kW`}
-                trend={{ value: 'Efficiency: 94%', direction: 'up', label: 'Solar' }}
+                trend={{ value: 'Today', direction: 'up', label: 'Solar' }}
                 icon={<Sun size={18} />}
                 variant="success"
                 subtext="Solar Inverter Load"
               />
               <KPICard
-                title="Generator Backup"
+                title="Generator"
                 value={`${genLoad.toFixed(1)} kW`}
                 trend={{ value: activeSource === 'GENERATOR' ? 'RUNNING' : 'STANDBY', direction: 'neutral', label: 'State' }}
                 icon={<Activity size={18} />}
@@ -378,7 +375,7 @@ export default function PowerOperations() {
                 subtext="Diesel Gen Starter Loop"
               />
               <KPICard
-                title="Carbon Footprint Offset"
+                title="CO2 saved by solar"
                 value={powerMetrics ? `${powerMetrics.co2SavedKg.toLocaleString()} kg` : '0 kg'}
                 trend={{ value: 'Solar Savings', direction: 'up', label: 'CO2 Saved' }}
                 icon={<Sun size={18} />}
@@ -390,11 +387,10 @@ export default function PowerOperations() {
             {/* IoT Remote Relays Card */}
             <div className="card">
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>IoT Remote Control Relays</h3>
-                <span style={styles.cardTag} className="font-mono">RIMS ACTIVE</span>
+                <h3 style={styles.cardTitle}>Remote controls</h3>
               </div>
               <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '8px 0 16px' }}>
-                Issue encrypted IoT commands directly to site cabinet power systems.
+                Send a command to the site. In the demo it is only logged.
               </p>
               <div style={{ display: 'flex', gap: '12px' }}>
                 <button
@@ -405,7 +401,7 @@ export default function PowerOperations() {
                   style={{ flex: 1, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '13px' }}
                 >
                   <Power size={15} />
-                  {executingAction === 'reset' ? 'RECYCLING...' : 'Reset Breaker'}
+                  {executingAction === 'reset' ? 'RECYCLING...' : 'Reset breaker'}
                 </button>
                 <button
                   type="button"
@@ -415,7 +411,7 @@ export default function PowerOperations() {
                   style={{ flex: 1, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '13px' }}
                 >
                   <Activity size={15} />
-                  {executingAction === 'gen-test' ? 'CRANKING...' : 'Crank Generator'}
+                  {executingAction === 'gen-test' ? 'CRANKING...' : 'Test generator'}
                 </button>
               </div>
             </div>
@@ -423,7 +419,7 @@ export default function PowerOperations() {
             {/* Recharts Draw distributions */}
             <div className="card">
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Power Source Contribution % (7 Days)</h3>
+                <h3 style={styles.cardTitle}>Power source share, 7 days</h3>
               </div>
               
               <div style={{ marginTop: '16px', height: '140px' }}>
@@ -432,7 +428,7 @@ export default function PowerOperations() {
                     <XAxis type="number" hide />
                     <YAxis dataKey="name" type="category" style={{ fontSize: '12px', fontWeight: 'bold', fill: 'var(--text-secondary)' }} />
                     <Tooltip cursor={{ fill: 'transparent' }} />
-                    <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={10}>
+                    <Bar dataKey="value"  barSize={10}>
                       {sourceContribution.map((entry: any, idx: number) => (
                         <Cell key={`cell-${idx}`} fill={entry.color} />
                       ))}
@@ -445,13 +441,13 @@ export default function PowerOperations() {
             {/* Power Load trend charts */}
             <div className="card">
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>24-Hour Load Generation profile</h3>
+                <h3 style={styles.cardTitle}>Load over 24 hours</h3>
               </div>
               <div style={{ ...styles.chartWrapper, height: '160px' }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData} margin={{ left: -15, right: 10, top: 10, bottom: 5 }}>
                     <XAxis dataKey="time" hide />
-                    <YAxis unit="kW" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                    <YAxis unit="kW" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                     <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }} />
                     <Area type="monotone" dataKey="Grid" stroke="#3B82F6" fillOpacity={0.08} fill="rgba(59,130,246,0.08)" stackId="1" />
                     <Area type="monotone" dataKey="Solar" stroke="#10B981" fillOpacity={0.08} fill="rgba(16,185,129,0.08)" stackId="1" />
@@ -491,7 +487,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   selector: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -536,7 +532,7 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
-    borderRadius: '8px'
+    borderRadius: 'var(--radius)'
   },
   switchLogsList: {
     display: 'flex',
@@ -548,7 +544,7 @@ const styles: Record<string, React.CSSProperties> = {
   switchLogItem: {
     padding: '10px 14px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     borderLeft: '4px solid var(--border-subtle)',
     display: 'flex',
     flexDirection: 'column'
@@ -569,15 +565,13 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   chartWrapper: {
     height: '180px',

@@ -105,7 +105,7 @@ function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
 
           ctx.fillStyle = '#EF4444'
           ctx.font = 'bold 11px monospace'
-          ctx.fillText('⚠️ MOTION ALARM ACTIVE', 20, 30)
+          ctx.fillText('MOTION ALARM ACTIVE', 20, 30)
           
           ctx.strokeRect(w / 2 - 40, h / 2 - 40, 80, 80)
           ctx.fillText('TARGET LOCK: ANOMALY', w / 2 - 60, h / 2 - 50)
@@ -130,14 +130,14 @@ function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
   }, [motionActive, id, siteCode, fps, bitrate])
 
   return (
-    <div style={{ position: 'relative', border: '1px solid var(--border-subtle)', borderRadius: '6px', overflow: 'hidden', backgroundColor: '#02070e' }}>
+    <div style={{ position: 'relative', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius)', overflow: 'hidden', backgroundColor: '#02070e' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 10, position: 'relative' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span className="cctv-rec-dot" style={{ display: 'inline-block', width: '6px', height: '6px', backgroundColor: '#EF4444', borderRadius: '50%' }}></span>
-          <span style={{ fontSize: '10.5px', color: '#FFFFFF', fontWeight: 'bold' }}>{label}</span>
+          <span style={{ fontSize: '12px', color: '#FFFFFF', fontWeight: 'bold' }}>{label}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '9.5px', color: '#10B981', fontWeight: 'bold' }}>● LIVE</span>
+          <span style={{ fontSize: '12px', color: '#10B981', fontWeight: 'bold' }}>● LIVE</span>
           <button
             type="button"
             onClick={() => setShowConfig(!showConfig)}
@@ -156,7 +156,7 @@ function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
             placeholder="rtsp://admin:pass@192.168.10.120:554/h264"
             value={streamUrl}
             onChange={(e) => setStreamUrl(e.target.value)}
-            style={{ width: '100%', padding: '6px 10px', fontSize: '11px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none' }}
+            style={{ width: '100%', padding: '6px 10px', fontSize: '12px', borderRadius: 'var(--radius)', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none' }}
           />
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
@@ -168,7 +168,7 @@ function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
                 }
                 setShowConfig(false);
               }}
-              style={{ padding: '3px 8px', fontSize: '10.5px' }}
+              style={{ padding: '3px 8px', fontSize: '12px' }}
             >
               Mount Source
             </button>
@@ -176,7 +176,7 @@ function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
               type="button"
               className="btn btn-secondary"
               onClick={() => setShowConfig(false)}
-              style={{ padding: '3px 8px', fontSize: '10.5px' }}
+              style={{ padding: '3px 8px', fontSize: '12px' }}
             >
               Cancel
             </button>
@@ -186,8 +186,8 @@ function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
 
       {streamUrl ? (
         <div style={{ height: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '10px', color: '#10B981', letterSpacing: '0.1em' }} className="font-mono">▶ MOUNTED: {streamUrl.slice(0, 24)}...</span>
-          <span style={{ fontSize: '9px', color: 'rgba(255, 255, 255, 0.4)' }}>UPLINK BITRATE: {bitrate} kb/s</span>
+          <span style={{ fontSize: '12px', color: '#10B981', }} className="num">▶ MOUNTED: {streamUrl.slice(0, 24)}...</span>
+          <span style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.4)' }}>UPLINK BITRATE: {bitrate} kb/s</span>
         </div>
       ) : (
         <canvas ref={canvasRef} width="280" height="140" style={{ width: '100%', display: 'block', height: '140px' }} />
@@ -330,7 +330,7 @@ export default function SecurityOperationsCenter() {
       {/* Site Selector control bar */}
       <div style={styles.controlBar} className="card no-print">
         <div style={styles.selectorGroup}>
-          <label style={styles.selectorLabel}>SOC Surveillance Node:</label>
+          <label style={styles.selectorLabel}>Tower:</label>
           <select
             value={selectedTowerId}
             onChange={(e) => setSelectedTowerId(e.target.value)}
@@ -346,7 +346,7 @@ export default function SecurityOperationsCenter() {
 
         {currentTower && (
           <div style={styles.siteOverviewBadge}>
-            <span style={styles.badgeLabel}>Perimeter State:</span>
+            <span style={styles.badgeLabel}>Status:</span>
             <StatusBadge status={currentTower.status} />
           </div>
         )}
@@ -354,91 +354,25 @@ export default function SecurityOperationsCenter() {
 
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-          <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>DECRYPTING SECURE CHANNELS...</h3>
+          <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
         </div>
       ) : (
         <div style={styles.splitLayout}>
           
-          {/* LEFT COLUMN: CCTV GRID & ACCESS LOGS */}
-          <div style={styles.leftCol}>
-            
-            {/* CCTV Grid of 4 cameras */}
-            <div className="card">
-              <div style={styles.cardHeader}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Camera size={16} color="var(--accent-primary)" />
-                  <h3 style={styles.cardTitle}>Live CCTV Surveillance Grid</h3>
-                </div>
-                <span style={styles.cardTag} className="font-mono">IP MULTICAST ACTIVE</span>
-              </div>
-
-              <div style={styles.cctvGrid}>
-                {[
-                  { id: 1, label: 'SURV-CAM-01: Main Outer Gate' },
-                  { id: 2, label: 'SURV-CAM-02: Diesel Fuel Tank' },
-                  { id: 3, label: 'SURV-CAM-03: Equipment Cabinet' },
-                  { id: 4, label: 'SURV-CAM-04: Perimeter Fence West' }
-                ].map(cam => (
-                  <CctvFeed
-                    key={cam.id}
-                    id={cam.id}
-                    label={cam.label}
-                    motionActive={
-                      alerts.some(a => !a.isAcknowledged && (a.type === 'INTRUSION' || a.type === 'UNAUTHORIZED_ACCESS' || a.type === 'FUEL_THEFT')) &&
-                      (cam.id === 2 || cam.id === 3)
-                    }
-                    siteCode={currentTower?.siteCode || 'SITE'}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Access Logs Swipes */}
-            <div className="card">
-              <div style={styles.cardHeader}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <UserCheck size={16} color="var(--accent-success)" />
-                  <h3 style={styles.cardTitle}>Access Control Intelligence</h3>
-                </div>
-                <span style={styles.cardTag} className="font-mono">RFID Reader Ingest</span>
-              </div>
-
-              <div style={styles.accessList}>
-                {accessHistory.map(entry => (
-                  <div key={entry.id} style={{
-                    ...styles.accessItem,
-                    borderLeftColor: entry.auth ? 'var(--accent-success)' : 'var(--accent-danger)'
-                  }}>
-                    <div style={styles.accessItemHeader}>
-                      <span style={{ fontWeight: 'bold', color: entry.auth ? 'var(--text-primary)' : 'var(--accent-danger)' }}>
-                        {entry.auth ? '🟢 Credentials Verified' : '🔴 Authentication Breach'}
-                      </span>
-                      <span className="font-mono" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{entry.time}</span>
-                    </div>
-                    <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', margin: '4px 0' }}>
-                      UID: <code>@{entry.user}</code> — {entry.details}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-
           {/* RIGHT COLUMN: SECURITY STATUS & ALARM MANAGER */}
           <div style={styles.rightCol}>
             
             {/* Security KPI stats */}
             <div style={styles.kpiGrid}>
               <KPICard
-                title="Security Score"
+                title="Security score"
                 value={`${securityScore}%`}
                 icon={<ShieldCheck size={20} />}
                 variant={securityScore > 85 ? 'success' : (securityScore > 65 ? 'warning' : 'danger')}
-                subtext="Regional weight calculation"
+                subtext="Lower when alarms are open"
               />
               <KPICard
-                title="Active Alarms"
+                title="Open alarms"
                 value={activeAlarmsCount}
                 unit="Loops"
                 icon={<ShieldAlert size={20} />}
@@ -450,7 +384,7 @@ export default function SecurityOperationsCenter() {
             {/* Centralized Alarm Manager console */}
             <div className="card" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Centralized Security Console</h3>
+                <h3 style={styles.cardTitle}>Security alarms</h3>
                 <div style={styles.tabsContainer}>
                   <button type="button" onClick={() => setActiveTab('ALL')} style={{ ...styles.tabBtn, opacity: activeTab === 'ALL' ? 1 : 0.6, fontWeight: activeTab === 'ALL' ? 'bold' : 'normal' }}>ALL</button>
                   <button type="button" onClick={() => setActiveTab('CRITICAL')} style={{ ...styles.tabBtn, opacity: activeTab === 'CRITICAL' ? 1 : 0.6, fontWeight: activeTab === 'CRITICAL' ? 'bold' : 'normal', color: 'var(--accent-danger)' }}>CRITICAL</button>
@@ -480,7 +414,7 @@ export default function SecurityOperationsCenter() {
                             {evt.type} ({evt.severity})
                           </span>
                         </div>
-                        <span className="font-mono" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                        <span className="num" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                           {new Date(evt.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
@@ -491,7 +425,7 @@ export default function SecurityOperationsCenter() {
                           type="button"
                           onClick={() => handleAcknowledge(evt.id)}
                           className="btn btn-secondary"
-                          style={{ alignSelf: 'flex-start', padding: '4px 10px', fontSize: '11px', marginTop: '4px' }}
+                          style={{ alignSelf: 'flex-start', padding: '4px 10px', fontSize: '12px', marginTop: '4px' }}
                         >
                           Acknowledge Alarm
                         </button>
@@ -532,7 +466,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   selector: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -586,15 +520,13 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   cctvGrid: {
     display: 'grid',
@@ -610,12 +542,12 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: 'rgba(0, 0, 0, 0.4)'
   },
   cctvName: {
-    fontSize: '10.5px',
+    fontSize: '12px',
     color: '#FFFFFF',
     fontWeight: 'bold'
   },
   cctvStatus: {
-    fontSize: '9.5px',
+    fontSize: '12px',
     color: 'var(--accent-danger)',
     fontWeight: 'bold'
   },
@@ -629,7 +561,7 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'absolute',
     bottom: '8px',
     left: '10px',
-    fontSize: '9px',
+    fontSize: '12px',
     color: 'rgba(16, 185, 129, 0.6)'
   },
   accessList: {
@@ -643,7 +575,7 @@ const styles: Record<string, React.CSSProperties> = {
   accessItem: {
     padding: '10px 14px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     borderLeft: '4px solid var(--border-subtle)',
     display: 'flex',
     flexDirection: 'column'
@@ -662,9 +594,7 @@ const styles: Record<string, React.CSSProperties> = {
     border: 'none',
     color: 'var(--text-secondary)',
     cursor: 'pointer',
-    fontSize: '11px',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
+    fontSize: '12px',
   },
   consoleList: {
     display: 'flex',
@@ -677,7 +607,7 @@ const styles: Record<string, React.CSSProperties> = {
   consoleItem: {
     padding: '12px 16px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     borderLeft: '4px solid var(--border-subtle)',
     display: 'flex',
     flexDirection: 'column',

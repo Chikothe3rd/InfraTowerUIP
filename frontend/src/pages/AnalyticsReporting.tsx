@@ -48,9 +48,7 @@ export default function AnalyticsReporting() {
   const [isLoading, setIsLoading] = useState(true)
 
   // Modal states
-  const [showEmailModal, setShowEmailModal] = useState(false)
   const [emailInput, setEmailInput] = useState('noc-supervisors@infratel.co.zm')
-  const [isEmailSent, setIsEmailSent] = useState(false)
 
   const [showScheduleModal, setShowScheduleModal] = useState(false)
   const [scheduleInterval, setScheduleInterval] = useState('WEEKLY')
@@ -141,35 +139,8 @@ export default function AnalyticsReporting() {
     link.click()
   }
 
-  const handleDownloadExcel = () => {
-    if (!chartData || chartData.length === 0) return
-    const headers = Object.keys(chartData[0]).join('\t')
-    const rows = chartData.map(row => Object.values(row).join('\t')).join('\n')
-    const excelContent = `${headers}\n${rows}`
-    const blob = new Blob([excelContent], { type: 'application/vnd.ms-excel;charset=utf-8;' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `infratel_${category.toLowerCase()}_report.xls`
-    link.click()
-  }
 
-  const handleDownloadPPT = () => {
-    alert(`Executive PowerPoint slides compiled: "NOC Report - ${category} Summary for ${getSelectedTowerLabel()}". Initiating .pptx download...`)
-  }
 
-  const handleSendEmail = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      alert(`Report PDF dispatched successfully via email to: ${emailInput}`)
-      setIsEmailSent(true)
-      setTimeout(() => {
-        setShowEmailModal(false)
-        setIsEmailSent(false)
-      }, 1500)
-    } catch (err) {
-      console.error(err)
-    }
-  }
 
   const handleScheduleReport = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -218,9 +189,9 @@ export default function AnalyticsReporting() {
     <div className="page-container">
       {/* Print-Only Header */}
       <div style={styles.printHeader} className="print-only">
-        <h2 style={{ color: '#0044BB', margin: 0, fontSize: '24px', fontWeight: 950 }}>InfraTowerUIP</h2>
+        <h2 style={{ color: '#0044BB', margin: 0, fontSize: '24px', fontWeight: 950 }}>InfraTower</h2>
         <div style={styles.printMeta}>
-          <h3>NOC EXECUTIVE BUSINESS REPORT</h3>
+          <h3>Network report</h3>
           <span>Category: <b>{category} Summary</b></span>
           <span>Target Node: <b>{getSelectedTowerLabel()}{getCompareTowerLabel()}</b></span>
           <span>Timeline: <b>{getRangeLabel()}</b></span>
@@ -232,7 +203,7 @@ export default function AnalyticsReporting() {
         {/* Left Controller Panel */}
         <div style={styles.sidebarController} className="no-print">
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <h3 style={styles.sidebarTitle}>Report Parameters</h3>
+            <h3 style={styles.sidebarTitle}>Report settings</h3>
 
             <div style={styles.controlGroup}>
               <label style={styles.label}>Tower Selection</label>
@@ -306,30 +277,18 @@ export default function AnalyticsReporting() {
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h3 style={styles.sidebarTitle}>Automated Dispatch Actions</h3>
+            <h3 style={styles.sidebarTitle}>Download or schedule</h3>
             <button type="button" onClick={handlePrint} className="btn btn-primary" style={styles.actionBtn}>
               <Printer size={16} />
-              Print PDF Briefing
+              Print or save as PDF
             </button>
             <button type="button" onClick={handleDownloadCSV} className="btn btn-secondary" style={styles.actionBtn}>
               <FileSpreadsheet size={16} />
-              Export CSV Data
-            </button>
-            <button type="button" onClick={handleDownloadExcel} className="btn btn-secondary" style={styles.actionBtn}>
-              <Download size={16} />
-              Export Excel Sheets
-            </button>
-            <button type="button" onClick={handleDownloadPPT} className="btn btn-secondary" style={styles.actionBtn}>
-              <FileText size={16} />
-              Export PowerPoint Slides
-            </button>
-            <button type="button" onClick={() => setShowEmailModal(true)} className="btn btn-secondary" style={styles.actionBtn}>
-              <Mail size={16} />
-              Dispatch Email
+              Download CSV
             </button>
             <button type="button" onClick={() => setShowScheduleModal(true)} className="btn btn-secondary" style={styles.actionBtn}>
               <Clock size={16} />
-              Schedule Automated Report
+              Schedule this report
             </button>
           </div>
         </div>
@@ -338,36 +297,34 @@ export default function AnalyticsReporting() {
         <div style={styles.canvasArea}>
           {isLoading ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }} className="card">
-              <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>CALCULATING STATISTICS MATRIX...</h3>
+              <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
             </div>
           ) : (
             <div style={styles.reportCanvas} className="card">
               <div style={styles.canvasHeader}>
                 <div>
                   <h3 style={styles.canvasTitle}>{category} ANALYTICS REPORT</h3>
-                  <p style={styles.canvasSubtitle} className="font-mono">
+                  <p style={styles.canvasSubtitle} className="num">
                     {category === 'PREDICTIVE_AI' ? 'Executive BI Intelligence' : `${getSelectedTowerLabel()}${getCompareTowerLabel()} | ${getRangeLabel()}`}
                   </p>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                  <span style={styles.tag} className="font-mono">REPORT SECURE</span>
-                  <span style={{ fontSize: '9px', color: 'var(--text-tertiary)' }} className="font-mono">HASH: 8f2a9e01b4c9</span>
                 </div>
               </div>
 
               {/* REPORT DISPLAY CHANNELS */}
-              <div style={styles.chartWrapper}>
+              <div style={category === 'PREDICTIVE_AI' ? undefined : styles.chartWrapper}>
                 {category === 'PREDICTIVE_AI' && aiForecasts ? (
                   <div style={styles.predictiveGrid}>
                     
                     {/* Revenue Forecast Area Chart */}
                     <div style={styles.predictiveCard}>
-                      <h4 style={styles.predTitle}>Revenue Growth Forecast (6 Month)</h4>
+                      <h4 style={styles.predTitle}>Revenue forecast, 6 months</h4>
                       <div style={{ height: '140px' }}>
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart data={aiForecasts.revenueForecasting}>
-                            <XAxis dataKey="month" style={{ fontSize: '10px' }} />
-                            <YAxis style={{ fontSize: '10px' }} />
+                            <XAxis dataKey="month" style={{ fontSize: '12px' }} />
+                            <YAxis style={{ fontSize: '12px' }} />
                             <Tooltip />
                             <Area type="monotone" dataKey="actual" stroke="var(--accent-success)" fill="rgba(16,185,129,0.05)" name="Invoiced" />
                             <Area type="monotone" dataKey="predicted" stroke="var(--accent-primary)" strokeDasharray="3 3" fill="rgba(37,99,235,0.05)" name="Predicted" />
@@ -378,14 +335,14 @@ export default function AnalyticsReporting() {
 
                     {/* Equipment Failure Probability Bar Chart */}
                     <div style={styles.predictiveCard}>
-                      <h4 style={styles.predTitle}>Equipment Failure Probability</h4>
+                      <h4 style={styles.predTitle}>Sites most likely to fail</h4>
                       <div style={{ height: '140px' }}>
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={aiForecasts.equipmentFailureProbability}>
-                            <XAxis dataKey="siteCode" style={{ fontSize: '10px' }} />
-                            <YAxis style={{ fontSize: '10px' }} unit="%" />
+                            <XAxis dataKey="siteCode" style={{ fontSize: '12px' }} />
+                            <YAxis style={{ fontSize: '12px' }} unit="%" />
                             <Tooltip />
-                            <Bar dataKey="probability" name="Probability %" fill="var(--accent-danger)" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="probability" name="Probability %" fill="var(--accent-danger)"  />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -393,14 +350,14 @@ export default function AnalyticsReporting() {
 
                     {/* SLA Risk Index Bar Chart */}
                     <div style={styles.predictiveCard}>
-                      <h4 style={styles.predTitle}>SLA Breach Risk index</h4>
+                      <h4 style={styles.predTitle}>Sites at risk of missing the uptime target</h4>
                       <div style={{ height: '140px' }}>
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={aiForecasts.slaRiskIndex}>
-                            <XAxis dataKey="siteCode" style={{ fontSize: '10px' }} />
-                            <YAxis style={{ fontSize: '10px' }} />
+                            <XAxis dataKey="siteCode" style={{ fontSize: '12px' }} />
+                            <YAxis style={{ fontSize: '12px' }} />
                             <Tooltip />
-                            <Bar dataKey="probability" name="Probability" fill="var(--accent-warning)" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="probability" name="Probability" fill="var(--accent-warning)"  />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -408,11 +365,11 @@ export default function AnalyticsReporting() {
 
                     {/* Fuel depletion forecast */}
                     <div style={styles.predictiveCard}>
-                      <h4 style={styles.predTitle}>Critical Refueling Timelines</h4>
+                      <h4 style={styles.predTitle}>Sites to refuel first</h4>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto', height: '140px' }}>
                         {aiForecasts.fuelDemandForecast.map((item: any) => (
-                          <div key={item.siteCode} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', backgroundColor: 'var(--bg-primary)', padding: '6px 8px', borderRadius: '4px' }}>
-                            <span className="font-mono" style={{ fontWeight: 'bold' }}>{item.siteCode}</span>
+                          <div key={item.siteCode} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', backgroundColor: 'var(--bg-primary)', padding: '6px 8px', borderRadius: 'var(--radius)' }}>
+                            <span className="num" style={{ fontWeight: 'bold' }}>{item.siteCode}</span>
                             <span style={{ color: item.daysUntilDepletion < 5 ? 'var(--accent-danger)' : 'var(--text-secondary)' }}>
                               Depletion: <b>{item.daysUntilDepletion} Days</b>
                             </span>
@@ -428,14 +385,14 @@ export default function AnalyticsReporting() {
                 ) : (
                   <>
                     {chartData.length === 0 ? (
-                      <div style={styles.emptyState}>No data compiled for the selected inputs.</div>
+                      <div style={styles.emptyState}>No readings for this choice.</div>
                     ) : (
                       <>
                         {category === 'UPTIME' && (
                           <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={chartData} margin={{ left: -10, right: 10, top: 15, bottom: 5 }}>
-                              <XAxis dataKey="date" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                              <YAxis unit="h" max={24} style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                              <XAxis dataKey="date" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                              <YAxis unit="h" max={24} style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                               <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
                               <Legend />
                               <Area type="monotone" dataKey="uptimeHrs" name={compareTowerId !== 'none' ? `${towers.find(t=>t.id===selectedTowerId)?.siteCode} Uptime` : "Uptime Hours"} stroke="#10B981" fillOpacity={0.08} fill="rgba(16,185,129,0.08)" />
@@ -472,13 +429,13 @@ export default function AnalyticsReporting() {
                               </ResponsiveContainer>
                             </div>
                             <div style={styles.pieLegend}>
-                              <h4 style={styles.legendTitle}>Energy Draw Breakdown</h4>
+                              <h4 style={styles.legendTitle}>Energy by source</h4>
                               <div style={styles.legendGrid}>
                                 {chartData.map((entry, index) => (
                                   <div key={entry.name} style={styles.legendRow}>
                                     <div style={{ ...styles.legendDot, backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }}></div>
                                     <span style={styles.legendName}>{entry.name} Power:</span>
-                                    <span style={styles.legendValue} className="font-mono"><b>{entry.value}%</b></span>
+                                    <span style={styles.legendValue} className="num"><b>{entry.value}%</b></span>
                                   </div>
                                 ))}
                               </div>
@@ -489,8 +446,8 @@ export default function AnalyticsReporting() {
                         {category === 'SLA' && (
                           <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={chartData} margin={{ left: -10, right: 10, top: 15, bottom: 5 }}>
-                              <XAxis dataKey="date" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                              <YAxis unit="%" domain={[90, 100]} style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                              <XAxis dataKey="date" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                              <YAxis unit="%" domain={[90, 100]} style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                               <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
                               <Legend />
                               <Line type="monotone" dataKey="slaPercentage" name={compareTowerId !== 'none' ? `${towers.find(t=>t.id===selectedTowerId)?.siteCode} SLA` : "Actual Uptime %"} stroke="#10B981" strokeWidth={3} dot={{ r: 4 }} />
@@ -505,18 +462,18 @@ export default function AnalyticsReporting() {
                         {category === 'FUEL' && (
                           <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={chartData} margin={{ left: -10, right: 10, top: 15, bottom: 5 }}>
-                              <XAxis dataKey="date" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                              <YAxis yAxisId="left" unit="L" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                              <YAxis yAxisId="right" orientation="right" unit="h" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                              <XAxis dataKey="date" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                              <YAxis yAxisId="left" unit="L" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                              <YAxis yAxisId="right" orientation="right" unit="h" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                               <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
                               <Legend />
-                              <Bar yAxisId="left" dataKey="fuelConsumedLiters" name={compareTowerId !== 'none' ? `${towers.find(t=>t.id===selectedTowerId)?.siteCode} Fuel (L)` : "Fuel Consumed (L)"} fill="var(--accent-primary)" radius={[4, 4, 0, 0]} barSize={compareTowerId !== 'none' ? 10 : 16} />
+                              <Bar yAxisId="left" dataKey="fuelConsumedLiters" name={compareTowerId !== 'none' ? `${towers.find(t=>t.id===selectedTowerId)?.siteCode} Fuel (L)` : "Fuel Consumed (L)"} fill="var(--accent-primary)"  barSize={compareTowerId !== 'none' ? 10 : 16} />
                               {compareTowerId !== 'none' && (
-                                <Bar yAxisId="left" dataKey="compareFuelConsumedLiters" name={`${towers.find(t=>t.id===compareTowerId)?.siteCode} Fuel (L)`} fill="#8E9EBA" radius={[4, 4, 0, 0]} barSize={10} />
+                                <Bar yAxisId="left" dataKey="compareFuelConsumedLiters" name={`${towers.find(t=>t.id===compareTowerId)?.siteCode} Fuel (L)`} fill="#8E9EBA"  barSize={10} />
                               )}
-                              <Bar yAxisId="right" dataKey="generatorHours" name={compareTowerId !== 'none' ? `${towers.find(t=>t.id===selectedTowerId)?.siteCode} Gen (h)` : "Gen Runtime (Hours)"} fill="var(--accent-warning)" radius={[4, 4, 0, 0]} barSize={compareTowerId !== 'none' ? 10 : 16} />
+                              <Bar yAxisId="right" dataKey="generatorHours" name={compareTowerId !== 'none' ? `${towers.find(t=>t.id===selectedTowerId)?.siteCode} Gen (h)` : "Gen Runtime (Hours)"} fill="var(--accent-warning)"  barSize={compareTowerId !== 'none' ? 10 : 16} />
                               {compareTowerId !== 'none' && (
-                                <Bar yAxisId="right" dataKey="compareGeneratorHours" name={`${towers.find(t=>t.id===compareTowerId)?.siteCode} Gen (h)`} fill="#D97706" radius={[4, 4, 0, 0]} barSize={10} />
+                                <Bar yAxisId="right" dataKey="compareGeneratorHours" name={`${towers.find(t=>t.id===compareTowerId)?.siteCode} Gen (h)`} fill="#D97706"  barSize={10} />
                               )}
                             </BarChart>
                           </ResponsiveContainer>
@@ -525,14 +482,6 @@ export default function AnalyticsReporting() {
                     )}
                   </>
                 )}
-              </div>
-
-              {/* Integrity Seal */}
-              <div style={styles.integritySeal}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }} className="font-mono">
-                  <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>INTEGRITY SEAL: SHA256://8f2a9e01b4c910df4e2871bfae07e84992dc7a98fa6c5432d19bc8b04aef7245</span>
-                  <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>OPERATOR SIGNATURE: SEC_OP_AUDIT_2026 | CLIENT CERT: OK</span>
-                </div>
               </div>
             </div>
           )}
@@ -546,43 +495,13 @@ export default function AnalyticsReporting() {
       </div>
 
       {/* EMAIL MODAL */}
-      {showEmailModal && (
-        <div style={styles.modalOverlay} className="no-print">
-          <div style={styles.modalCard} className="card">
-            <div style={styles.modalHeader}>
-              <h3 style={styles.modalTitle}>Email Report summary</h3>
-              <button type="button" onClick={() => setShowEmailModal(false)} style={styles.closeBtn}>×</button>
-            </div>
-            
-            <form onSubmit={handleSendEmail} style={styles.modalForm}>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Recipient Mailboxes</label>
-                <input
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  style={styles.formInput}
-                  required
-                />
-              </div>
-
-              <div style={styles.modalFooter}>
-                <button type="button" onClick={() => setShowEmailModal(false)} className="btn btn-secondary">Cancel</button>
-                <button type="submit" disabled={isEmailSent} className="btn btn-primary">
-                  {isEmailSent ? <Check size={16} /> : 'Dispatch Report Email'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* SCHEDULER MODAL */}
       {showScheduleModal && (
         <div style={styles.modalOverlay} className="no-print">
           <div style={styles.modalCard} className="card">
             <div style={styles.modalHeader}>
-              <h3 style={styles.modalTitle}>Schedule Automated Reports</h3>
+              <h3 style={styles.modalTitle}>Schedule a report</h3>
               <button type="button" onClick={() => setShowScheduleModal(false)} style={styles.closeBtn}>×</button>
             </div>
             
@@ -633,8 +552,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '13.5px',
     fontWeight: 'bold',
     color: 'var(--text-primary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
     borderBottom: '1px dashed var(--border-subtle)',
     paddingBottom: '8px',
     marginBottom: '4px'
@@ -656,7 +573,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   select: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -692,14 +609,14 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: '4px'
   },
   tag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   chartWrapper: {
-    minHeight: '320px',
+    height: '340px',
     width: '100%'
   },
   predictiveGrid: {
@@ -711,7 +628,7 @@ const styles: Record<string, React.CSSProperties> = {
   predictiveCard: {
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     padding: '16px',
     display: 'flex',
     flexDirection: 'column',
@@ -720,9 +637,7 @@ const styles: Record<string, React.CSSProperties> = {
   predTitle: {
     fontSize: '12px',
     fontWeight: 'bold',
-    textTransform: 'uppercase',
     color: 'var(--text-secondary)',
-    letterSpacing: '0.05em',
     borderBottom: '1px solid var(--border-subtle)',
     paddingBottom: '6px'
   },
@@ -744,8 +659,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 'bold',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   legendGrid: {
     display: 'flex',
@@ -757,7 +670,7 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     padding: '8px 12px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)'
   },
   legendDot: {
@@ -800,7 +713,6 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'fixed',
     inset: 0,
     backgroundColor: 'var(--overlay-bg)',
-    backdropFilter: 'blur(4px)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -851,7 +763,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   formInput: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -859,7 +771,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   formSelect: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',

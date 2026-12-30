@@ -121,7 +121,7 @@ export default function CommercialHub() {
       key: 'siteCode',
       label: 'Site Code',
       sortable: true,
-      render: (row) => <span className="font-mono" style={{ fontWeight: 'bold' }}>{row.siteCode}</span>
+      render: (row) => <span className="num" style={{ fontWeight: 'bold' }}>{row.siteCode}</span>
     },
     { key: 'name', label: 'Site Name', sortable: true },
     {
@@ -143,7 +143,7 @@ export default function CommercialHub() {
           <div style={styles.ratioBarBg}>
             <div style={{ ...styles.ratioBarFill, width: `${(row.tenantsCount / 5) * 100}%` }}></div>
           </div>
-          <span className="font-mono" style={{ fontWeight: 'bold' }}>{row.tenantsCount}/5</span>
+          <span className="num" style={{ fontWeight: 'bold' }}>{row.tenantsCount}/5</span>
         </div>
       )
     },
@@ -155,10 +155,10 @@ export default function CommercialHub() {
     },
     {
       key: 'slaPercentage',
-      label: 'SLA Score',
+      label: 'Uptime',
       sortable: true,
       render: (row) => (
-        <span style={{ fontWeight: 'bold', color: row.slaPercentage < 99.5 ? 'var(--accent-danger)' : 'var(--accent-success)' }} className="font-mono">
+        <span style={{ fontWeight: 'bold', color: row.slaPercentage < 99.5 ? 'var(--accent-danger)' : 'var(--accent-success)' }} className="num">
           {row.slaPercentage}%
         </span>
       )
@@ -168,7 +168,7 @@ export default function CommercialHub() {
       label: 'Penalty risk',
       sortable: true,
       render: (row) => (
-        <span style={{ fontWeight: 'bold', color: row.penaltyExposure > 0 ? 'var(--accent-danger)' : 'var(--text-secondary)' }} className="font-mono">
+        <span style={{ fontWeight: 'bold', color: row.penaltyExposure > 0 ? 'var(--accent-danger)' : 'var(--text-secondary)' }} className="num">
           {row.penaltyExposure > 0 ? `$${row.penaltyExposure.toLocaleString()}` : '$0'}
         </span>
       )
@@ -178,7 +178,7 @@ export default function CommercialHub() {
   if (isLoading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
-        <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>RESOLVING COMMERCIAL YIELD MATRIX...</h3>
+        <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
       </div>
     )
   }
@@ -188,7 +188,7 @@ export default function CommercialHub() {
       {/* Row 1 — Commercial KPIs */}
       <div style={styles.kpiRow}>
         <KPICard
-          title="Total Monthly Revenue"
+          title="Monthly revenue"
           value={`$${summary.totalRevenue.toLocaleString()}`}
           unit="USD"
           trend={{ value: '100% Invoiced', direction: 'up', label: 'Billing' }}
@@ -197,7 +197,7 @@ export default function CommercialHub() {
           subtext={`Est. Yield Margin: $${summary.totalProfit.toLocaleString()}`}
         />
         <KPICard
-          title="Total Hosted Tenants"
+          title="Tenants"
           value={summary.totalActiveTenants}
           unit="Contracts"
           trend={{ value: 'MTN, Airtel, Zamtel', direction: 'up', label: 'Operators' }}
@@ -206,7 +206,7 @@ export default function CommercialHub() {
           subtext={`Avg occupancy: ${summary.averageTenancyRatio}/5 capacity`}
         />
         <KPICard
-          title="Underutilized Sites"
+          title="Sites with one tenant"
           value={summary.underutilizedSites}
           unit="Sites"
           trend={{ value: 'Tenancy < 2', direction: 'neutral', label: 'Lease openings' }}
@@ -215,7 +215,7 @@ export default function CommercialHub() {
           subtext="Available co-location slots"
         />
         <KPICard
-          title="Global Penalty Exposure"
+          title="Penalties at risk"
           value={`$${summary.slaPenaltyExposure.toLocaleString()}`}
           unit="USD"
           trend={{ value: `${summary.breachingTowersCount} Sites Breached`, direction: 'down', label: 'SLA' }}
@@ -232,22 +232,21 @@ export default function CommercialHub() {
           <div style={styles.cardHeader}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Sparkles size={18} color="var(--accent-warning)" />
-              <h3 style={styles.cardTitle}>Colocation Sales Opportunity Finder</h3>
+              <h3 style={styles.cardTitle}>Sites with free space</h3>
             </div>
-            <span style={styles.cardTag} className="font-mono">LEASING PIPELINE</span>
           </div>
 
           <div style={styles.opportunityList}>
             {commercialOpportunities.map(opp => (
               <div key={opp.id} style={styles.opportunityRowItem} onClick={() => navigate(`/towers/${opp.id}`)}>
                 <div style={styles.oppInfo}>
-                  <span className="font-mono" style={{ fontWeight: 'bold', fontSize: '13px', color: 'var(--accent-primary)' }}>{opp.siteCode}</span>
+                  <span className="num" style={{ fontWeight: 'bold', fontSize: '13px', color: 'var(--accent-primary)' }}>{opp.siteCode}</span>
                   <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 'bold' }}>{opp.name}</span>
-                  <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Current Leases: {opp.currentTenants}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>Current Leases: {opp.currentTenants}</span>
                 </div>
                 <div style={styles.oppUpside}>
                   <span style={styles.upsideLabel}>{opp.vacantSlots} Slots Free</span>
-                  <span style={styles.upsideValue} className="font-mono">
+                  <span style={styles.upsideValue} className="num">
                     +${opp.potentialUpside.toLocaleString()}/mo <ArrowUpRight size={14} style={{ display: 'inline-block', marginLeft: '2px' }} />
                   </span>
                 </div>
@@ -259,8 +258,7 @@ export default function CommercialHub() {
         {/* Client share breakdown pie chart */}
         <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', minWidth: '280px' }}>
           <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Client Tenancy Distribution</h3>
-            <span style={styles.cardTag} className="font-mono">Market Share</span>
+            <h3 style={styles.cardTitle}>Tenants by operator</h3>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', height: '170px' }}>
@@ -288,8 +286,8 @@ export default function CommercialHub() {
               {clientDistribution.map(entry => (
                 <div key={entry.name} style={styles.legendRow}>
                   <span style={{ ...styles.legendDot, backgroundColor: entry.color }}></span>
-                  <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)', flexGrow: 1 }}>{entry.name}:</span>
-                  <span style={{ fontSize: '12px', fontWeight: 'bold' }} className="font-mono">{entry.value}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)', flexGrow: 1 }}>{entry.name}:</span>
+                  <span style={{ fontSize: '12px', fontWeight: 'bold' }} className="num">{entry.value}</span>
                 </div>
               ))}
             </div>
@@ -300,8 +298,7 @@ export default function CommercialHub() {
       {/* Row 3 — Main ranked towers datagrid */}
       <div className="card">
         <div style={styles.cardHeader}>
-          <h3 style={styles.cardTitle}>Infrastructure Colocation Rankings</h3>
-          <span style={styles.cardTag} className="font-mono">CONTRACT REGISTER</span>
+          <h3 style={styles.cardTitle}>Sites by revenue</h3>
         </div>
         
         <div style={{ marginTop: '16px' }}>
@@ -321,16 +318,16 @@ export default function CommercialHub() {
         {/* Tenancy Slots distribution */}
         <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Colocation Space Distribution</h3>
+            <h3 style={styles.cardTitle}>Space used per site</h3>
           </div>
           
           <div style={styles.chartWrapper}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={tenancyDistributionData} margin={{ left: -15, right: 10, top: 15, bottom: 5 }}>
-                <XAxis dataKey="name" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                <YAxis style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                <XAxis dataKey="name" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                <YAxis style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                 <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
-                <Bar dataKey="value" name="Sites Count" fill="var(--accent-primary)" radius={[4, 4, 0, 0]} barSize={24} />
+                <Bar dataKey="value" name="Sites Count" fill="var(--accent-primary)"  barSize={24} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -339,18 +336,18 @@ export default function CommercialHub() {
         {/* Top profit margin towers */}
         <div className="card" style={{ flex: 1.2, display: 'flex', flexDirection: 'column' }}>
           <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Asset yield vs Operating costs (Top 5)</h3>
+            <h3 style={styles.cardTitle}>Revenue and cost, top 5 sites</h3>
           </div>
 
           <div style={styles.chartWrapper}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topProfitTowers} margin={{ left: -10, right: 10, top: 15, bottom: 5 }}>
-                <XAxis dataKey="siteCode" style={{ fontSize: '11px', fill: 'var(--text-secondary)', fontWeight: 'bold' }} />
-                <YAxis unit="$" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                <XAxis dataKey="siteCode" style={{ fontSize: '12px', fill: 'var(--text-secondary)', fontWeight: 'bold' }} />
+                <YAxis unit="$" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                 <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
                 <Legend />
-                <Bar dataKey="Revenue" fill="var(--accent-success)" radius={[4, 4, 0, 0]} barSize={12} />
-                <Bar dataKey="Cost" fill="var(--accent-danger)" radius={[4, 4, 0, 0]} barSize={12} />
+                <Bar dataKey="Revenue" fill="var(--accent-success)"  barSize={12} />
+                <Bar dataKey="Cost" fill="var(--accent-danger)"  barSize={12} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -386,7 +383,7 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     padding: '10px 14px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     cursor: 'pointer',
     transition: 'all 0.2s ease'
@@ -404,11 +401,11 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '2px'
   },
   upsideLabel: {
-    fontSize: '11px',
+    fontSize: '12px',
     backgroundColor: 'rgba(245,158,11,0.1)',
     color: 'var(--accent-warning)',
     padding: '2px 6px',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     fontWeight: 'bold'
   },
   upsideValue: {
@@ -445,27 +442,25 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   ratioBarBg: {
     width: '80px',
     height: '6px',
     backgroundColor: 'var(--bg-tertiary)',
-    borderRadius: '3px',
+    borderRadius: 'var(--radius)',
     overflow: 'hidden'
   },
   ratioBarFill: {
     height: '100%',
     backgroundColor: 'var(--accent-primary)',
-    borderRadius: '3px'
+    borderRadius: 'var(--radius)'
   },
   bottomSplit: {
     display: 'flex',

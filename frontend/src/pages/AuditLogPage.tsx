@@ -31,7 +31,7 @@ export default function AuditLogPage() {
       label: 'Timestamp ( CAT )',
       sortable: true,
       render: (row) => (
-        <span className="font-mono" style={{ color: 'var(--text-secondary)' }}>
+        <span className="num" style={{ color: 'var(--text-secondary)' }}>
           {new Date(row.createdAt).toLocaleString('en-US', {
             hour12: false,
             year: 'numeric',
@@ -57,10 +57,10 @@ export default function AuditLogPage() {
       render: (row) => (
         <span
           style={{
-            fontSize: '11px',
+            fontSize: '12px',
             fontWeight: 'bold',
             padding: '2px 8px',
-            borderRadius: '50px',
+            borderRadius: 'var(--radius)',
             backgroundColor: row.role === 'ADMIN' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
             color: row.role === 'ADMIN' ? 'var(--accent-warning)' : 'var(--accent-success)',
             border: `1px solid ${row.role === 'ADMIN' ? 'rgba(245, 158, 11, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`
@@ -75,7 +75,7 @@ export default function AuditLogPage() {
       label: 'Operational Event',
       sortable: true,
       render: (row) => (
-        <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }} className="font-mono">
+        <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }} className="num">
           {row.action}
         </span>
       )
@@ -92,16 +92,16 @@ export default function AuditLogPage() {
     <div className="page-container">
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-          <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>RESOLVING SECURE EVENT BUFFER...</h3>
+          <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
         </div>
       ) : (
         <div className="card">
           <div style={styles.cardHeader}>
             <div style={styles.headerLeft}>
               <History size={20} color="var(--accent-info)" />
-              <h3 style={styles.cardTitle}>NOC Security & Override Trace Logs</h3>
+              <h3 style={styles.cardTitle}>Who changed what</h3>
             </div>
-            <span style={styles.tag} className="font-mono">SECURE TRACE</span>
+            <span style={styles.tag} className="num">SECURE TRACE</span>
           </div>
 
           <div style={{ marginTop: '16px' }}>
@@ -136,14 +136,12 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '15px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   tag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   }
 }

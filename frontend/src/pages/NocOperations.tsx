@@ -81,9 +81,6 @@ export default function NocOperations() {
       
       const hasIssues = tower.status === 'CRITICAL' || tower.status === 'OFFLINE'
       const hasWarning = tower.status === 'WARNING'
-      
-      const mttrHrs = hasIssues ? 2.4 : (hasWarning ? 1.2 : 0.4)
-      const mtbfHrs = hasIssues ? 72 : (hasWarning ? 168 : 340)
 
       return {
         id: tower.id,
@@ -92,8 +89,6 @@ export default function NocOperations() {
         region: tower.region,
         status: tower.status,
         slaScore,
-        mttrHrs,
-        mtbfHrs,
         activeAlerts: alerts.filter(a => a.towerId === tower.id).length
       }
     })
@@ -116,37 +111,25 @@ export default function NocOperations() {
       key: 'siteCode',
       label: 'Site Code',
       sortable: true,
-      render: (row) => <span className="font-mono" style={{ fontWeight: 'bold' }}>{row.siteCode}</span>
+      render: (row) => <span className="num" style={{ fontWeight: 'bold' }}>{row.siteCode}</span>
     },
     { key: 'name', label: 'Site Name', sortable: true },
-    { key: 'region', label: 'Region Sector', sortable: true },
+    { key: 'region', label: 'Region', sortable: true },
     {
       key: 'status',
-      label: 'Operational Status',
+      label: 'Status',
       sortable: true,
       render: (row) => <StatusBadge status={row.status} />
     },
     {
       key: 'slaScore',
-      label: 'SLA Score',
+      label: 'Uptime',
       sortable: true,
       render: (row) => (
-        <span style={{ fontWeight: 'bold', color: row.slaScore < 99.5 ? 'var(--accent-danger)' : 'var(--accent-success)' }} className="font-mono">
+        <span style={{ fontWeight: 'bold', color: row.slaScore < 99.5 ? 'var(--accent-danger)' : 'var(--accent-success)' }} className="num">
           {row.slaScore}%
         </span>
       )
-    },
-    {
-      key: 'mttrHrs',
-      label: 'MTTR (Hours)',
-      sortable: true,
-      render: (row) => <span className="font-mono">{row.mttrHrs}h</span>
-    },
-    {
-      key: 'mtbfHrs',
-      label: 'MTBF (Hours)',
-      sortable: true,
-      render: (row) => <span className="font-mono">{row.mtbfHrs}h</span>
     },
     {
       key: 'activeAlerts',
@@ -160,59 +143,10 @@ export default function NocOperations() {
     }
   ]
 
-  // Dynamic MTTR / MTBF breakdown comparison data
-  const benchmarkData = useMemo(() => {
-    return commercialTowers.slice(0, 5).map(c => ({
-      name: c.siteCode,
-      MTTR: c.status === 'CRITICAL' ? 2.4 : (c.status === 'WARNING' ? 1.2 : 0.4),
-      MTBF: c.status === 'CRITICAL' ? 7.2 : (c.status === 'WARNING' ? 16.8 : 34.0)
-    }))
-  }, [commercialTowers])
-
-  // Circular Uptime Progress Ring Render
-  const renderUptimeRing = (percentage: number, label: string) => {
-    const radius = 32
-    const stroke = 5
-    const normalizedRadius = radius - stroke * 2
-    const circumference = normalizedRadius * 2 * Math.PI
-    const strokeDashoffset = circumference - (percentage / 100) * circumference
-
-    return (
-      <div style={styles.ringCard} className="card">
-        <div className="progress-ring-container" style={{ width: '80px', height: '80px' }}>
-          <svg height={radius * 2} width={radius * 2}>
-            <circle
-              stroke="var(--border-subtle)"
-              fill="transparent"
-              strokeWidth={stroke}
-              r={normalizedRadius}
-              cx={radius}
-              cy={radius}
-            />
-            <circle
-              stroke={percentage < 99.5 ? 'var(--accent-warning)' : 'var(--accent-success)'}
-              fill="transparent"
-              strokeWidth={stroke}
-              strokeDasharray={circumference + ' ' + circumference}
-              style={{ strokeDashoffset }}
-              r={normalizedRadius}
-              cx={radius}
-              cy={radius}
-            />
-          </svg>
-          <span className="progress-ring-text" style={{ color: percentage < 99.5 ? 'var(--accent-warning)' : 'var(--accent-success)' }}>
-            {percentage}%
-          </span>
-        </div>
-        <span style={styles.ringLabel}>{label}</span>
-      </div>
-    )
-  }
-
   if (isLoading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
-        <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>CALCULATING UPTIME METRIC MATRIX...</h3>
+        <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
       </div>
     )
   }
@@ -222,43 +156,20 @@ export default function NocOperations() {
       {/* SLA metrics cards */}
       <div style={styles.kpiRow}>
         <KPICard
-          title="Global Uptime SLA"
+          title="Network uptime"
           value={`${globalSlaAverage}%`}
-          trend={{ value: 'Target: 99.50%', direction: 'up', label: 'Target' }}
+          trend={{ value: 'Target 99.5%', direction: 'up' }}
           icon={<Percent size={20} />}
           variant="success"
         />
         <KPICard
-          title="Active SLA Breaches"
+          title="Sites below target"
           value={breachedCount}
-          trend={{ value: 'Total Breaches', direction: 'neutral', label: 'Towers' }}
+          trend={{ value: `of ${towers.length} sites`, direction: 'neutral' }}
           icon={<AlertTriangle size={20} />}
           variant={breachedCount > 0 ? 'warning' : 'primary'}
-          subtext="Site reliability limits active"
+          
         />
-        <KPICard
-          title="Mean Time to Repair"
-          value="1.4 Hrs"
-          trend={{ value: 'Target < 2.0h', direction: 'up', label: 'MTTR' }}
-          icon={<Clock size={20} />}
-          variant="primary"
-        />
-        <KPICard
-          title="Mean Time Between Failures"
-          value="240 Hrs"
-          trend={{ value: 'Network MTBF', direction: 'up', label: 'MTBF' }}
-          icon={<Activity size={20} />}
-          variant="primary"
-        />
-      </div>
-
-      {/* Circular Progress Rings for Uptime Periods */}
-      <div style={styles.ringsRow}>
-        {renderUptimeRing(parseFloat(Math.min(100.0, globalSlaAverage + 0.08).toFixed(2)), 'Daily Uptime')}
-        {renderUptimeRing(globalSlaAverage, 'Weekly Uptime')}
-        {renderUptimeRing(parseFloat(Math.max(90.0, globalSlaAverage - 0.05).toFixed(2)), 'Monthly Uptime')}
-        {renderUptimeRing(parseFloat(Math.max(90.0, globalSlaAverage - 0.12).toFixed(2)), 'Quarterly Uptime')}
-        {renderUptimeRing(parseFloat(Math.max(90.0, globalSlaAverage - 0.09).toFixed(2)), 'Annual Uptime')}
       </div>
 
       {/* Charts Grid */}
@@ -266,40 +177,18 @@ export default function NocOperations() {
         {/* Availability Line Chart */}
         <div className="card" style={{ flex: 1.2, display: 'flex', flexDirection: 'column' }}>
           <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Global Network Availability Trend (Weekly)</h3>
-            <span style={styles.cardTag} className="font-mono">Ingest logs</span>
+            <h3 style={styles.cardTitle}>Network uptime, 7 days</h3>
           </div>
 
           <div style={styles.chartWrapper}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData} margin={{ left: -15, right: 10, top: 10, bottom: 5 }}>
-                <XAxis dataKey="name" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                <YAxis domain={[99.0, 100.0]} unit="%" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                <XAxis dataKey="name" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                <YAxis domain={['dataMin - 1', 100]} unit="%" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                 <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }} />
                 <Area type="monotone" dataKey="SLA" stroke="var(--accent-success)" fillOpacity={0.06} fill="rgba(16,185,129,0.06)" strokeWidth={2.5} />
                 <Area type="monotone" dataKey="Target" stroke="var(--accent-danger)" strokeDasharray="3 3" fill="transparent" strokeWidth={1.5} />
               </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* MTTR & MTBF Bar Chart */}
-        <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Regional Failure Indicators (MTTR vs MTBF)</h3>
-            <span style={styles.cardTag} className="font-mono">Benchmarking</span>
-          </div>
-
-          <div style={styles.chartWrapper}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={benchmarkData} margin={{ left: -10, right: 10, top: 10, bottom: 5 }}>
-                <XAxis dataKey="name" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                <YAxis style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
-                <Legend />
-                <Bar dataKey="MTTR" name="MTTR (Hrs)" fill="var(--accent-warning)" radius={[4, 4, 0, 0]} barSize={12} />
-                <Bar dataKey="MTBF" name="MTBF (Tens of Hrs)" fill="var(--accent-primary)" radius={[4, 4, 0, 0]} barSize={12} />
-              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -308,8 +197,7 @@ export default function NocOperations() {
       {/* Site reliability rankings table */}
       <div className="card">
         <div style={styles.cardHeader}>
-          <h3 style={styles.cardTitle}>Site SLA Compliance & Reliability Rankings</h3>
-          <span style={styles.cardTag} className="font-mono">Telemetry database</span>
+          <h3 style={styles.cardTitle}>Uptime by site</h3>
         </div>
 
         <div style={{ marginTop: '16px' }}>
@@ -326,8 +214,8 @@ export default function NocOperations() {
       {/* Active Field Dispatches ticket list */}
       <div className="card" style={{ marginTop: '20px' }}>
         <div style={styles.cardHeader}>
-          <h3 style={styles.cardTitle}>Active Field Dispatch Tickets</h3>
-          <span style={{ ...styles.cardTag, backgroundColor: 'rgba(59, 130, 246, 0.1)', color: 'var(--accent-info)' }} className="font-mono">
+          <h3 style={styles.cardTitle}>Technicians on site</h3>
+          <span style={{ ...styles.cardTag, backgroundColor: 'rgba(59, 130, 246, 0.1)', color: 'var(--accent-info)' }} className="num">
             {alerts.filter(a => a.dispatchStatus === 'DISPATCHED').length} active dispatches
           </span>
         </div>
@@ -340,7 +228,7 @@ export default function NocOperations() {
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)', fontSize: '12px', textTransform: 'uppercase' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)', fontSize: '12px', }}>
                   <th style={{ padding: '10px' }}>Site</th>
                   <th style={{ padding: '10px' }}>Alarm Details</th>
                   <th style={{ padding: '10px' }}>Assigned Technician</th>
@@ -351,7 +239,7 @@ export default function NocOperations() {
               <tbody>
                 {alerts.filter(a => a.dispatchStatus === 'DISPATCHED').map(d => (
                   <tr key={d.id} style={{ borderBottom: '1px solid var(--border-subtle)', fontSize: '13.5px' }}>
-                    <td style={{ padding: '12px 10px', fontWeight: 'bold' }} className="font-mono">
+                    <td style={{ padding: '12px 10px', fontWeight: 'bold' }} className="num">
                       {d.tower?.siteCode || 'SITE'}
                     </td>
                     <td style={{ padding: '12px 10px', color: 'var(--text-primary)' }}>
@@ -371,14 +259,14 @@ export default function NocOperations() {
                             placeholder="Enter resolution notes..."
                             value={resNotes}
                             onChange={(e) => setResNotes(e.target.value)}
-                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none' }}
+                            style={{ padding: '4px 8px', fontSize: '12px', borderRadius: 'var(--radius)', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none' }}
                           />
                           <div style={{ display: 'flex', gap: '6px' }}>
                             <button
                               type="button"
                               className="btn btn-primary"
                               onClick={() => handleResolveAlert(d.id, resNotes)}
-                              style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '4px' }}
+                              style={{ padding: '3px 8px', fontSize: '12px', borderRadius: 'var(--radius)' }}
                             >
                               Submit
                             </button>
@@ -389,7 +277,7 @@ export default function NocOperations() {
                                 setResolvingAlertId(null)
                                 setResNotes('')
                               }}
-                              style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '4px' }}
+                              style={{ padding: '3px 8px', fontSize: '12px', borderRadius: 'var(--radius)' }}
                             >
                               Cancel
                             </button>
@@ -403,7 +291,7 @@ export default function NocOperations() {
                             setResolvingAlertId(d.id)
                             setResNotes('')
                           }}
-                          style={{ padding: '4px 12px', fontSize: '12.5px', borderRadius: '4px' }}
+                          style={{ padding: '4px 12px', fontSize: '12.5px', borderRadius: 'var(--radius)' }}
                         >
                           Resolve Alarm
                         </button>
@@ -445,8 +333,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '12px',
     fontWeight: 'bold',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardHeader: {
     display: 'flex',
@@ -459,15 +345,13 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   chartsSplit: {
     display: 'flex',

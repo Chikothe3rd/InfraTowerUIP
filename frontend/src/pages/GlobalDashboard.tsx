@@ -158,7 +158,7 @@ const NocNetworkMap = React.memo(({ towers, theme }: NocNetworkMapProps) => {
       <MapContainer
         center={[-15.41, 28.32]}
         zoom={11}
-        style={{ width: '100%', height: '100%', borderRadius: '8px', zIndex: 1 }}
+        style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)', zIndex: 1 }}
       >
         <TileLayer
           key={theme}
@@ -199,7 +199,7 @@ const NocNetworkMap = React.memo(({ towers, theme }: NocNetworkMapProps) => {
               <div style={styles.popup}>
                 <div style={styles.popupHeader}>
                   <h4 style={styles.popupTitle}>{tower.name}</h4>
-                  <span className="font-mono" style={styles.popupCode}>{tower.siteCode}</span>
+                  <span className="num" style={styles.popupCode}>{tower.siteCode}</span>
                 </div>
                 <div style={styles.popupBody}>
                   <div style={styles.popupItem}>
@@ -207,16 +207,16 @@ const NocNetworkMap = React.memo(({ towers, theme }: NocNetworkMapProps) => {
                     <StatusBadge status={tower.status} />
                   </div>
                   <div style={styles.popupItem}>
-                    <span>Power Infeed:</span>
-                    <span style={styles.valueText} className="font-mono">{tower.powerSource}</span>
+                    <span>Power:</span>
+                    <span style={styles.valueText} className="num">{tower.powerSource}</span>
                   </div>
                   <div style={styles.popupItem}>
-                    <span>Fuel Capacity:</span>
-                    <span style={styles.valueText} className="font-mono">{tower.fuelLevel}%</span>
+                    <span>Fuel:</span>
+                    <span style={styles.valueText} className="num">{tower.fuelLevel}%</span>
                   </div>
                   <div style={styles.popupItem}>
-                    <span>Operators Hosted:</span>
-                    <span style={styles.valueText} className="font-mono">{tower.tenantCount} / 5</span>
+                    <span>Tenants:</span>
+                    <span style={styles.valueText} className="num">{tower.tenantCount} / 5</span>
                   </div>
                 </div>
                 <Link
@@ -224,7 +224,7 @@ const NocNetworkMap = React.memo(({ towers, theme }: NocNetworkMapProps) => {
                   className="btn btn-primary"
                   style={styles.popupLink}
                 >
-                  View Live Telemetry
+                  Open tower
                 </Link>
               </div>
             </Popup>
@@ -519,7 +519,7 @@ export default function GlobalDashboard() {
   if (isLoading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
-        <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>LOAD INGESTION BUFFER...</h3>
+        <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
       </div>
     )
   }
@@ -529,7 +529,7 @@ export default function GlobalDashboard() {
       {/* Row 1 — Executive KPI Ribbon */}
       <div style={styles.kpiRow}>
         <KPICard
-          title="Towers Online"
+          title="Towers online"
           value={towersOnline}
           unit={`/ ${totalTowers}`}
           trend={{ value: `${onlineRate}%`, direction: 'up', label: 'Availability' }}
@@ -537,7 +537,7 @@ export default function GlobalDashboard() {
           variant="success"
         />
         <KPICard
-          title="Active Critical Alarms"
+          title="Critical alarms"
           value={activeCriticalAlarms}
           trend={{ value: alerts.length, direction: 'neutral', label: 'Total Alerts' }}
           icon={<ShieldAlert size={18} color={activeCriticalAlarms > 0 ? "var(--accent-danger)" : "var(--text-secondary)"} />}
@@ -545,7 +545,7 @@ export default function GlobalDashboard() {
           subtext={activeCriticalAlarms > 0 ? '🔒 Threat protocols active' : '⚡ Perimeter secure'}
         />
         <KPICard
-          title="Global SLA Compliance"
+          title="Network uptime"
           value="99.68"
           unit="%"
           trend={{ value: 'Target: 99.50%', direction: 'up', label: 'SLA' }}
@@ -553,7 +553,7 @@ export default function GlobalDashboard() {
           variant="primary"
         />
         <KPICard
-          title="Real-Time SLA Risk"
+          title="Below uptime target"
           value={summary.breachingTowersCount}
           unit="Sites"
           trend={{ value: 'SLA < 99.5%', direction: 'neutral', label: 'Towers' }}
@@ -562,7 +562,7 @@ export default function GlobalDashboard() {
           subtext="Breaching or near SLA thresholds"
         />
         <KPICard
-          title="Monthly SLA Penalty Exposure"
+          title="Penalties at risk"
           value={`$${summary.slaPenaltyExposure.toLocaleString()}`}
           unit="USD"
           trend={{ value: 'Service Credits', direction: 'down', label: 'Risk' }}
@@ -571,7 +571,7 @@ export default function GlobalDashboard() {
           subtext="SLA failure credits liability"
         />
         <KPICard
-          title="Avg. Tenancy Ratio"
+          title="Tenants per site"
           value={summary.averageTenancyRatio}
           unit="/ 5.0"
           trend={{ value: `${summary.totalActiveTenants} Active`, direction: 'up', label: 'Tenants' }}
@@ -586,8 +586,7 @@ export default function GlobalDashboard() {
         {/* Map Card */}
         <div className="card" style={{ flex: 2.2, display: 'flex', flexDirection: 'column', gap: '12px', minWidth: '320px' }}>
           <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Lusaka Metro Infrastructure & Microwave Topology</h3>
-            <span style={styles.cardTag} className="font-mono">WS Live Connections</span>
+            <h3 style={styles.cardTitle}>Lusaka sites</h3>
           </div>
           <NocNetworkMap towers={towers} theme={theme} />
         </div>
@@ -597,19 +596,18 @@ export default function GlobalDashboard() {
           <div style={styles.cardHeader}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Cpu size={18} color="var(--accent-primary)" />
-              <h3 style={styles.cardTitle}>AI Operations Analyst</h3>
+              <h3 style={styles.cardTitle}>Recommendations</h3>
             </div>
-            <span style={{ ...styles.cardTag, backgroundColor: 'rgba(37,99,235,0.1)', color: 'var(--accent-primary)' }} className="font-mono">ACTIVE SWEEP</span>
           </div>
 
           {/* Health indicator circle */}
           <div style={styles.riskBadgeContainer}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <span style={{ fontSize: '10px', fontWeight: 'bold', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Global Risk Index</span>
-              <span style={{ fontSize: '32px', fontWeight: 900, color: aiInsights.globalRiskScore > 75 ? 'var(--accent-success)' : 'var(--accent-warning)', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-secondary)', }}>Network health</span>
+              <span style={{ fontSize: '32px', fontWeight: 700, color: aiInsights.globalRiskScore > 75 ? 'var(--accent-success)' : 'var(--accent-warning)', fontFamily: 'var(--num)' }}>
                 {aiInsights.globalRiskScore}%
               </span>
-              <span style={{ fontSize: '10px', fontWeight: 'bold', color: 'var(--text-tertiary)', letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-tertiary)', }}>
                 STATUS: {aiInsights.healthIndicator || 'OPTIMAL'}
               </span>
             </div>
@@ -623,11 +621,11 @@ export default function GlobalDashboard() {
                 borderLeftColor: rec.severity === 'CRITICAL' ? 'var(--accent-danger)' : (rec.severity === 'HIGH' ? 'var(--accent-warning)' : 'var(--accent-primary)')
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--text-secondary)' }}>{rec.siteCode} • {rec.category}</span>
-                  <span style={{ fontSize: '10px', color: 'var(--accent-info)', fontWeight: 'bold' }}>{rec.confidence}% Conf.</span>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-secondary)' }}>{rec.siteCode} • {rec.category}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--accent-info)', fontWeight: 'bold' }}>{rec.confidence}% Conf.</span>
                 </div>
                 <h4 style={{ fontSize: '12px', fontWeight: 'bold', margin: '4px 0', color: 'var(--text-primary)' }}>{rec.title}</h4>
-                <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{rec.message}</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{rec.message}</p>
               </div>
             ))}
           </div>
@@ -639,7 +637,7 @@ export default function GlobalDashboard() {
         <div style={styles.stripSection}>
           <div style={styles.stripHeader}>
             <Power size={16} color="var(--accent-primary)" />
-            <span style={styles.stripTitle}>Power Grid Infeed Status</span>
+            <span style={styles.stripTitle}>Power</span>
           </div>
           <div style={styles.stripMetrics}>
             <span style={styles.stripCount}>
@@ -662,7 +660,7 @@ export default function GlobalDashboard() {
         <div style={styles.stripSection}>
           <div style={styles.stripHeader}>
             <Shield size={16} color="var(--accent-danger)" />
-            <span style={styles.stripTitle}>Security Alarm Loops</span>
+            <span style={styles.stripTitle}>Security</span>
           </div>
           <div style={styles.stripMetrics}>
             <span style={styles.stripCount}>
@@ -685,7 +683,7 @@ export default function GlobalDashboard() {
         <div style={styles.stripSection}>
           <div style={styles.stripHeader}>
             <Briefcase size={16} color="var(--accent-info)" />
-            <span style={styles.stripTitle}>Commercial Utilization</span>
+            <span style={styles.stripTitle}>Tenants</span>
           </div>
           <div style={styles.stripMetrics}>
             <span style={styles.stripCount}>
@@ -711,9 +709,8 @@ export default function GlobalDashboard() {
           <div style={styles.cardHeader}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Clock size={16} color="var(--accent-primary)" />
-              <h3 style={styles.cardTitle}>Global NOC Activity Timeline</h3>
+              <h3 style={styles.cardTitle}>Recent activity</h3>
             </div>
-            <span style={styles.cardTag} className="font-mono">REALTIME TERMINAL</span>
           </div>
 
           <div style={{ marginTop: '12px', flexGrow: 1 }} className="terminal-console-pane">
@@ -737,8 +734,7 @@ export default function GlobalDashboard() {
         {/* Power Generation Profile Card */}
         <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '20px', minWidth: '300px' }}>
           <div style={styles.cardHeader}>
-            <h3 style={styles.cardTitle}>Power Generation Profile</h3>
-            <span style={styles.cardTag} className="font-mono">Sites Distribution</span>
+            <h3 style={styles.cardTitle}>Sites by power source</h3>
           </div>
           
           <div style={styles.chartSplit}>
@@ -746,9 +742,9 @@ export default function GlobalDashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={powerDistribution} layout="vertical" margin={{ left: -10, right: 10, top: 5, bottom: 5 }}>
                   <XAxis type="number" hide />
-                  <YAxis dataKey="name" type="category" style={{ fontSize: '11px', fontWeight: 'bold', fill: 'var(--text-secondary)' }} />
+                  <YAxis dataKey="name" type="category" style={{ fontSize: '12px', fontWeight: 'bold', fill: 'var(--text-secondary)' }} />
                   <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }} />
-                  <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={10}>
+                  <Bar dataKey="value"  barSize={10}>
                     {powerDistribution.map((entry, idx) => (
                       <Cell key={`cell-${idx}`} fill={entry.color} />
                     ))}
@@ -758,18 +754,18 @@ export default function GlobalDashboard() {
             </div>
 
             <div style={styles.eventLogCol}>
-              <h4 style={styles.logTitle}>Switch Event History</h4>
+              <h4 style={styles.logTitle}>Recent changes</h4>
               <div style={styles.logList}>
                 {powerSwitches.length === 0 ? (
                   <span style={styles.logEmpty}>No active switches. Infeeds stable.</span>
                 ) : (
                   powerSwitches.map(evt => (
                     <div key={evt.id} style={styles.logItem}>
-                      <span className="font-mono" style={styles.logSite}>{evt.siteCode}</span>
+                      <span className="num" style={styles.logSite}>{evt.siteCode}</span>
                       <span style={styles.logMsg}>
-                        <b>{evt.from}</b> ➜ <b>{evt.to}</b>
+                        <b>{evt.from}</b> to <b>{evt.to}</b>
                       </span>
-                      <span style={styles.logTime} className="font-mono">
+                      <span style={styles.logTime} className="num">
                         {evt.timestamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
                       </span>
                     </div>
@@ -779,116 +775,6 @@ export default function GlobalDashboard() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Floating AI Operations Analyst Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsAiDrawerOpen(true)}
-        style={styles.floatingAiBtn}
-        className="no-print"
-        title="Open AI Operations Assistant"
-      >
-        <Sparkles size={24} />
-      </button>
-
-      {/* Slide-out AI Operations Drawer */}
-      <div style={{
-        ...styles.aiDrawer,
-        transform: isAiDrawerOpen ? 'translateX(0)' : 'translateX(100%)'
-      }} className="no-print">
-        <div style={styles.aiDrawerHeader}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Cpu size={20} color="var(--accent-primary)" />
-            <h3 style={styles.aiDrawerTitle}>AI Operations Analyst</h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsAiDrawerOpen(false)}
-            style={styles.closeDrawerBtn}
-          >
-            ×
-          </button>
-        </div>
-
-        {/* Dynamic Chat Pane */}
-        <div style={styles.aiDrawerBody}>
-          {aiChatHistory.map((msg, idx) => (
-            <div key={idx} style={{
-              ...styles.chatMsgWrapper,
-              alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start'
-            }}>
-              <div style={{
-                ...styles.chatMsg,
-                backgroundColor: msg.role === 'user' ? 'var(--accent-primary)' : 'var(--bg-primary)',
-                color: msg.role === 'user' ? '#FFFFFF' : 'var(--text-primary)'
-              }}>
-                <p style={{ margin: 0, fontSize: '13px', whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>{msg.text}</p>
-                
-                {/* Dynamically render matchingData table if it exists */}
-                {msg.matchingData && msg.matchingData.length > 0 && (
-                  <div style={styles.chatTableWrapper}>
-                    <table style={styles.chatTable}>
-                      <thead>
-                        <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
-                          {Object.keys(msg.matchingData[0]).map((k, i) => (
-                            <th key={i} style={{ padding: '4px', fontSize: '10.5px', textAlign: 'left' }}>{k}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {msg.matchingData.map((row: any, rIdx: number) => (
-                          <tr key={rIdx} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
-                            {Object.values(row).map((v: any, cIdx: number) => (
-                              <td key={cIdx} style={{ padding: '4px', fontSize: '11px', fontWeight: cIdx === 0 ? 'bold' : 'normal' }}>
-                                {typeof v === 'object' ? JSON.stringify(v) : String(v)}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                {/* Suggestion box */}
-                {msg.suggestion && (
-                  <div style={styles.chatSuggestionBox}>
-                    <span style={{ fontWeight: 'bold', display: 'block', fontSize: '11px', color: 'var(--accent-warning)', textTransform: 'uppercase' }}>Analyst Suggestion:</span>
-                    <span style={{ fontSize: '12px', marginTop: '2px', display: 'block' }}>{msg.suggestion}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-          {isAiChatLoading && (
-            <div style={{ ...styles.chatMsgWrapper, alignSelf: 'flex-start' }}>
-              <div style={{ ...styles.chatMsg, backgroundColor: 'var(--bg-primary)' }}>
-                <span className="font-mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Analyzing real-time metrics...</span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Input box */}
-        <form onSubmit={handleSendAiQuery} style={styles.aiDrawerFooter}>
-          <input
-            type="text"
-            placeholder="Ask Analyst: e.g., 'SLA of LUS-WOOD-02'..."
-            value={aiChatQuery}
-            onChange={(e) => setAiChatQuery(e.target.value)}
-            style={styles.chatInput}
-            disabled={isAiChatLoading}
-          />
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ padding: '10px 16px' }}
-            disabled={isAiChatLoading}
-          >
-            Send
-          </button>
-        </form>
       </div>
     </div>
   )
@@ -932,7 +818,7 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '16px',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
-    borderRadius: '12px'
+    borderRadius: 'var(--radius)'
   },
   recommendationsList: {
     display: 'flex',
@@ -944,7 +830,7 @@ const styles: Record<string, React.CSSProperties> = {
   recommendationItem: {
     padding: '10px 14px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     borderLeftWidth: '4px',
     display: 'flex',
@@ -970,17 +856,17 @@ const styles: Record<string, React.CSSProperties> = {
     color: 'var(--text-primary)'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   mapWrapper: {
     position: 'relative',
     height: '420px',
     width: '100%',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     overflow: 'hidden'
   },
   popup: {
@@ -1003,7 +889,7 @@ const styles: Record<string, React.CSSProperties> = {
     margin: 0
   },
   popupCode: {
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 'bold',
     color: 'var(--accent-info)'
   },
@@ -1051,11 +937,9 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '8px'
   },
   stripTitle: {
-    fontSize: '11px',
-    fontWeight: 900,
-    textTransform: 'uppercase',
+    fontSize: '12px',
+    fontWeight: 700,
     color: 'var(--text-secondary)',
-    letterSpacing: '0.05em'
   },
   stripMetrics: {
     display: 'flex',
@@ -1097,8 +981,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '12px',
     fontWeight: 'bold',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
     borderBottom: '1px dashed var(--border-subtle)',
     paddingBottom: '4px'
   },
@@ -1122,7 +1004,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '12px',
     padding: '6px 8px',
     backgroundColor: 'var(--bg-primary)',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)'
   },
   logSite: {
@@ -1145,7 +1027,6 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: 'var(--accent-primary)',
     color: '#FFFFFF',
     border: 'none',
-    boxShadow: 'var(--glow-primary), 0 4px 20px rgba(0, 0, 0, 0.4)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1160,10 +1041,7 @@ const styles: Record<string, React.CSSProperties> = {
     width: '450px',
     height: 'calc(100vh - var(--topbar-height))',
     backgroundColor: 'var(--bg-glass)',
-    backdropFilter: 'blur(20px)',
-    WebkitBackdropFilter: 'blur(20px)',
     borderLeft: '1px solid var(--border-subtle)',
-    boxShadow: '-8px 0 32px rgba(0, 0, 0, 0.4)',
     zIndex: 1001,
     display: 'flex',
     flexDirection: 'column',
@@ -1179,11 +1057,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   aiDrawerTitle: {
     fontSize: '15px',
-    fontWeight: 800,
+    fontWeight: 700,
     color: 'var(--text-primary)',
     margin: 0,
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   closeDrawerBtn: {
     background: 'none',
@@ -1211,8 +1087,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   chatMsg: {
     padding: '12px 16px',
-    borderRadius: '12px',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     fontSize: '13px',
     lineHeight: 1.4
@@ -1221,20 +1096,20 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: '12px',
     width: '100%',
     overflowX: 'auto',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     backgroundColor: 'rgba(0, 0, 0, 0.2)'
   },
   chatTable: {
     width: '100%',
     borderCollapse: 'collapse',
-    fontSize: '11px',
-    fontFamily: 'var(--font-mono)'
+    fontSize: '12px',
+    fontFamily: 'var(--num)'
   },
   chatSuggestionBox: {
     marginTop: '12px',
     padding: '10px 14px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'rgba(245, 158, 11, 0.1)',
     borderLeft: '3px solid var(--accent-warning)',
     color: 'var(--text-primary)'
@@ -1250,7 +1125,7 @@ const styles: Record<string, React.CSSProperties> = {
     flex: 1,
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     padding: '10px 14px',
     color: 'var(--text-primary)',
     fontSize: '13px',

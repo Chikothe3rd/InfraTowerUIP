@@ -117,7 +117,7 @@ function AlertFeed({
             <div style={styles.contentCol}>
               <div style={styles.alertHeader}>
                 {showTowerInfo && alert.tower && (
-                  <span style={styles.towerLabel} className="font-mono">
+                  <span style={styles.towerLabel} className="num">
                     {alert.tower.siteCode} — {alert.tower.name}
                   </span>
                 )}
@@ -131,7 +131,7 @@ function AlertFeed({
               {/* Sub-panels for Interactive Workflows */}
               {alert.isAcknowledged && dispatchStatus === 'PENDING' && dispatchingId === alert.id && (
                 <div className="dispatch-panel" style={styles.actionPanel}>
-                  <label style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Assign Regional Technician:</label>
+                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Assign Regional Technician:</label>
                   <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                     <select
                       value={techName}
@@ -166,7 +166,7 @@ function AlertFeed({
 
               {dispatchStatus === 'DISPATCHED' && resolvingId === alert.id && (
                 <div className="resolve-panel" style={styles.actionPanel}>
-                  <label style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Enter Resolution Report Details:</label>
+                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Enter Resolution Report Details:</label>
                   <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexDirection: 'column' }}>
                     <input
                       type="text"
@@ -290,7 +290,7 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '12px',
     padding: '48px 0',
     backgroundColor: 'var(--bg-secondary)',
-    borderRadius: '12px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)'
   },
   emptyText: {
@@ -346,7 +346,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '12px',
     fontWeight: 700,
     padding: '3px 8px',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     border: '1px solid rgba(245, 158, 11, 0.15)'
   },
   ackBadge: {
@@ -355,12 +355,12 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 700,
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   ackBtn: {
     padding: '4px 10px',
     fontSize: '12px',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     background: 'var(--bg-tertiary)'
   },
@@ -369,7 +369,7 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '10px',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
@@ -378,7 +378,7 @@ const styles: Record<string, React.CSSProperties> = {
   panelSelect: {
     padding: '4px 8px',
     fontSize: '12px',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     backgroundColor: 'var(--bg-secondary)',
     color: 'var(--text-primary)',
@@ -388,7 +388,7 @@ const styles: Record<string, React.CSSProperties> = {
   panelInput: {
     padding: '6px 10px',
     fontSize: '12px',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     backgroundColor: 'var(--bg-secondary)',
     color: 'var(--text-primary)',
@@ -397,8 +397,8 @@ const styles: Record<string, React.CSSProperties> = {
   },
   actionBtn: {
     padding: '2px 8px',
-    fontSize: '11px',
-    borderRadius: '4px',
+    fontSize: '12px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     background: 'var(--bg-tertiary)',
     cursor: 'pointer'
@@ -409,7 +409,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 700,
     backgroundColor: 'rgba(59, 130, 246, 0.1)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   resolvedBadge: {
     fontSize: '12px',
@@ -417,7 +417,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 700,
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   }
 }
 

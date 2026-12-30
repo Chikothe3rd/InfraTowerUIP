@@ -220,21 +220,19 @@ const styles: Record<string, React.CSSProperties> = {
   searchInput: {
     width: '100%',
     padding: '10px 14px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-secondary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
     outline: 'none',
     fontSize: '14px',
-    boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.05)'
   },
   tableResponsive: {
     width: '100%',
     overflowX: 'auto',
     border: '1px solid var(--border-subtle)',
-    borderRadius: '12px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-secondary)',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
   },
   table: {
     width: '100%',
@@ -251,8 +249,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 'bold',
     color: 'var(--text-primary)',
     fontSize: '13px',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   thContent: {
     display: 'flex',
@@ -295,7 +291,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   pageBtn: {
     padding: '8px 16px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     backgroundColor: 'var(--bg-secondary)',
     color: 'var(--text-primary)',

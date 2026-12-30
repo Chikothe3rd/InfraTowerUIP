@@ -76,7 +76,7 @@ export default function PowerSourceIndicator({
 
               <div style={styles.details}>
                 <span style={styles.label}>{src.label}</span>
-                <span style={styles.powerReadout} className="font-mono">
+                <span style={styles.powerReadout} className="num">
                   {src.power.toFixed(2)} kW
                 </span>
               </div>
@@ -154,7 +154,7 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     gap: '12px',
     padding: '12px',
-    borderRadius: '10px',
+    borderRadius: 'var(--radius)',
     border: '1px solid',
     position: 'relative',
     overflow: 'hidden'
@@ -165,7 +165,7 @@ const styles: Record<string, React.CSSProperties> = {
     justifyContent: 'center',
     width: '40px',
     height: '40px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     flexShrink: 0
   },
   details: {
@@ -219,9 +219,8 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: '-4px'
   },
   siteNodeLabel: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     fontWeight: 'bold',
-    letterSpacing: '0.05em'
   }
 }

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth-store'
 import { useAuth } from '../hooks/use-auth'
-import { api } from '../services/api'
+import { api, isDemo } from '../services/api'
 import { getSocket } from '../services/socket'
 import {
   LayoutDashboard,
@@ -40,7 +40,6 @@ export default function DashboardLayout() {
   const [showProfileMenu, setShowProfileMenu] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
   const [activeAlertsCount, setActiveAlertsCount] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
 
   const [isAiChatOpen, setIsAiChatOpen] = useState(false)
   const [chatInput, setChatInput] = useState('')
@@ -48,7 +47,7 @@ export default function DashboardLayout() {
   const [chatMessages, setChatMessages] = useState<any[]>([
     {
       sender: 'bot',
-      text: `Hello! I am Antigravity AI Operations Analyst. I monitor the InfraTower network in real-time. Ask me things like "Which towers are offline?" or "Show active fuel alerts".`,
+      text: 'Ask about fuel, theft, uptime, technicians or a site code such as LUS-WOOD-02. Answers come from fixed rules, not a language model.',
       timestamp: new Date()
     }
   ])
@@ -143,15 +142,6 @@ export default function DashboardLayout() {
     }) + ' CAT'
   }
 
-  const formatUTCTime = () => {
-    return currentTime.toLocaleTimeString('en-US', {
-      timeZone: 'UTC',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    }) + ' UTC'
-  }
 
   const handleLogout = () => {
     logout()
@@ -162,58 +152,25 @@ export default function DashboardLayout() {
 
   if (user?.role === 'ADMIN') {
     navItems = [
-      { path: '/analytics', label: 'Executive Dashboard', icon: <FileBarChart size={18} /> },
-      { path: '/audit-log', label: 'Audit Trail', icon: <History size={18} /> }
+      { path: '/analytics', label: 'Reports', icon: <FileBarChart size={18} /> },
+      { path: '/audit-log', label: 'Audit log', icon: <History size={18} /> }
     ]
   } else {
     navItems = [
-      { path: '/', label: 'Global NOC Command', icon: <LayoutDashboard size={18} /> },
-      { path: '/noc', label: 'Infrastructure NOC', icon: <Activity size={18} /> },
-      { path: '/power', label: 'Intelligent Power', icon: <Power size={18} /> },
-      { path: '/fuel', label: 'Fuel & Generator', icon: <Flame size={18} /> },
-      { path: '/security', label: 'SOC Security', icon: <Shield size={18} /> },
-      { path: '/sensors', label: 'Sensors & Env', icon: <Compass size={18} /> },
-      { path: '/commercial', label: 'Commercial Hub', icon: <Briefcase size={18} /> },
-      { path: '/analytics', label: 'Analytics Reports', icon: <FileBarChart size={18} /> }
+      { path: '/', label: 'Overview', icon: <LayoutDashboard size={18} /> },
+      { path: '/noc', label: 'Uptime', icon: <Activity size={18} /> },
+      { path: '/power', label: 'Power', icon: <Power size={18} /> },
+      { path: '/fuel', label: 'Fuel', icon: <Flame size={18} /> },
+      { path: '/security', label: 'Security', icon: <Shield size={18} /> },
+      { path: '/sensors', label: 'Sensors', icon: <Compass size={18} /> },
+      { path: '/commercial', label: 'Tenants', icon: <Briefcase size={18} /> },
+      { path: '/analytics', label: 'Reports', icon: <FileBarChart size={18} /> }
     ]
   }
 
-  const getPhilosophySubtitle = () => {
-    switch (location.pathname) {
-      case '/': return 'Global NOC Command Center — Enterprise Real-Time Operations Panel'
-      case '/noc': return 'Infrastructure Operations Center — Live Tower Heartbeats & SLA Compliance'
-      case '/power': return 'Intelligent Power Monitoring — Grid, Solar & Automated Switch Analytics'
-      case '/fuel': return 'Fuel & Generator Intelligence — AI Theft Detection & Depletion Forecasting'
-      case '/security': return 'Security Operations Center (SOC) — CCTV Feeds & Intrusion Detection Console'
-      case '/sensors': return 'Sensors & Environmental NOC — Rack Temperature, Smoke & Fire Alarm Dials'
-      case '/commercial': return 'Commercial Intelligence Hub — Tenant Co-location Space & Upside Opportunity Finder'
-      case '/analytics': return 'Executive Analytics Engine — Predictive BI Forecasts & Report Exports'
-      case '/audit-log': return 'System Traceability — Corporate Transparency and Access Auditing'
-      default:
-        if (location.pathname.startsWith('/towers/')) {
-          return 'Asset Intelligence — Maximizing Infrastructure ROI'
-        }
-        return 'InfraTowerUIP'
-    }
-  }
-
   const getPageTitle = () => {
-    switch (location.pathname) {
-      case '/': return 'Global NOC Command Center'
-      case '/noc': return 'Infrastructure Operations'
-      case '/power': return 'Power Operations Center'
-      case '/fuel': return 'Fuel & Generator Intelligence'
-      case '/security': return 'Security Operations (SOC)'
-      case '/sensors': return 'Sensors & Environmental NOC'
-      case '/commercial': return 'Commercial Intelligence Hub'
-      case '/analytics': return user?.role === 'ADMIN' ? 'Executive Dashboard' : 'Analytics & Reporting'
-      case '/audit-log': return 'Administrative Audit Logs'
-      default:
-        if (location.pathname.startsWith('/towers/')) {
-          return 'Tower Site Analytics'
-        }
-        return 'InfraTowerUIP'
-    }
+    if (location.pathname.startsWith('/towers/')) return 'Tower'
+    return navItems.find(item => item.path === location.pathname)?.label ?? 'InfraTower'
   }
 
   return (
@@ -231,114 +188,14 @@ export default function DashboardLayout() {
               <path d="M 188,34 L 196,40 L 189,46" fill="none" stroke="#90CDF4" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          {/* System tag */}
-          <div style={{
-            fontSize: '9px',
-            fontWeight: 'bold',
-            color: '#90CDF4',
-            border: '1px solid rgba(144, 205, 244, 0.3)',
-            backgroundColor: 'rgba(144, 205, 244, 0.1)',
-            padding: '2px 6px',
-            borderRadius: '4px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            marginLeft: '8px'
-          }}>
-            SIM-NOC
-          </div>
         </div>
 
-        {/* Center Search Element */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '260px' }}>
-          <Search size={14} color="rgba(255,255,255,0.4)" style={{ position: 'absolute', left: '14px' }} />
-          <input
-            type="text"
-            placeholder="Search telemetries, towers..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="topbar-search-input"
-            style={{
-              width: '100%',
-              padding: '8px 16px 8px 36px',
-              borderRadius: '30px',
-              border: '1px solid rgba(255,255,255,0.12)',
-              backgroundColor: 'rgba(255,255,255,0.06)',
-              color: '#FFFFFF',
-              fontSize: '12px',
-              outline: 'none',
-              transition: 'all 0.3s ease',
-            }}
-          />
-        </div>
-
-        {/* Right Topbar actions (Incidents, Clocks, Bell, Profile) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-          
-          {/* Incidents Counter widget */}
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '8px', 
-            padding: '6px 14px', 
-            borderRadius: '30px', 
-            backgroundColor: activeAlertsCount > 0 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.04)',
-            border: `1px solid ${activeAlertsCount > 0 ? 'rgba(239, 68, 68, 0.3)' : 'rgba(255,255,255,0.08)'}`,
-            transition: 'all 0.3s ease'
-          }}>
-            {activeAlertsCount > 0 ? (
-              <span className="incident-blink-dot"></span>
-            ) : (
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
-            )}
-            <span style={{ 
-              fontSize: '11px', 
-              fontWeight: 800, 
-              color: activeAlertsCount > 0 ? '#FCA5A5' : 'rgba(255,255,255,0.8)',
-              letterSpacing: '0.05em'
-            }}>
-              {activeAlertsCount} {activeAlertsCount === 1 ? 'INCIDENT' : 'INCIDENTS'}
-            </span>
-          </div>
-
-          {/* Clocks widget */}
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '16px', 
-            backgroundColor: 'rgba(255,255,255,0.04)', 
-            padding: '6px 16px', 
-            borderRadius: '30px', 
-            border: '1px solid rgba(255,255,255,0.08)' 
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
-              <span style={{ fontSize: '10px', fontWeight: 800, color: 'rgba(255,255,255,0.5)' }}>CAT</span>
-              <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#FFFFFF', fontFamily: 'var(--font-mono)' }}>{formatCATTime().replace(' CAT', '')}</span>
-            </div>
-            <div style={{ width: '1px', height: '12px', backgroundColor: 'rgba(255,255,255,0.15)' }}></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#3B82F6', display: 'inline-block' }}></span>
-              <span style={{ fontSize: '10px', fontWeight: 800, color: 'rgba(255,255,255,0.5)' }}>UTC</span>
-              <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#FFFFFF', fontFamily: 'var(--font-mono)' }}>{formatUTCTime().replace(' UTC', '')}</span>
-            </div>
-          </div>
-
-          {/* Bell Icon */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <Bell size={18} color="#FFFFFF" style={{ cursor: 'pointer' }} />
-            {activeAlertsCount > 0 && (
-              <span style={{
-                position: 'absolute',
-                top: '-2px',
-                right: '-2px',
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--accent-danger)',
-                boxShadow: 'var(--glow-danger)'
-              }}></span>
-            )}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '24px', color: '#FFFFFF', fontSize: '15px' }}>
+          {isDemo && <span>Demo data</span>}
+          <Link to={user?.role === 'ADMIN' ? '/analytics' : '/security'}>
+            {activeAlertsCount === 1 ? '1 open alert' : `${activeAlertsCount} open alerts`}
+          </Link>
+          <span className="num">{formatCATTime()}</span>
 
           {/* User profile dropdown pill */}
           <div 
@@ -351,8 +208,8 @@ export default function DashboardLayout() {
                 alignItems: 'center',
                 gap: '10px',
                 cursor: 'pointer',
-                padding: '6px 14px',
-                borderRadius: '30px',
+                padding: '6px 10px',
+                borderRadius: 'var(--radius)',
                 transition: 'all 0.2s',
                 backgroundColor: showProfileMenu ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.05)',
                 border: '1px solid rgba(255, 255, 255, 0.12)'
@@ -369,14 +226,14 @@ export default function DashboardLayout() {
                 backgroundColor: 'rgba(255, 255, 255, 0.15)',
                 color: '#FFF',
                 fontWeight: 'bold',
-                fontSize: '11px',
+                fontSize: '12px',
                 border: '1px solid rgba(255, 255, 255, 0.2)'
               }}>
                 {user?.username.substring(0, 2).toUpperCase()}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: '#FFFFFF' }}>@{user?.username}</span>
-                <span style={{ fontSize: '9px', fontWeight: 800, color: '#90CDF4', textTransform: 'uppercase' }}>{user?.role}</span>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#90CDF4', }}>{user?.role}</span>
               </div>
             </div>
 
@@ -389,22 +246,19 @@ export default function DashboardLayout() {
                 width: '190px',
                 backgroundColor: 'var(--bg-secondary)',
                 border: '1px solid var(--border-subtle)',
-                borderRadius: '12px',
-                boxShadow: 'var(--card-shadow)',
+                borderRadius: 'var(--radius)',
                 display: 'flex',
                 flexDirection: 'column',
                 padding: '6px',
                 zIndex: 200,
-                backdropFilter: 'blur(20px)'
               }}>
                 <div style={{
                   padding: '8px 12px',
                   borderBottom: '1px solid var(--border-subtle)',
                   marginBottom: '4px',
                   fontWeight: 'bold',
-                  letterSpacing: '0.05em'
                 }}>
-                  <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>ACCOUNT SETTINGS</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>ACCOUNT SETTINGS</span>
                 </div>
                 <button
                   type="button"
@@ -419,7 +273,7 @@ export default function DashboardLayout() {
                     border: 'none',
                     color: 'var(--text-primary)',
                     cursor: 'pointer',
-                    borderRadius: '6px',
+                    borderRadius: 'var(--radius)',
                     fontSize: '12.5px',
                     fontWeight: 600,
                     transition: 'all var(--transition-fast)',
@@ -443,7 +297,7 @@ export default function DashboardLayout() {
                     border: 'none',
                     color: '#EF4444',
                     cursor: 'pointer',
-                    borderRadius: '6px',
+                    borderRadius: 'var(--radius)',
                     fontSize: '12.5px',
                     fontWeight: 600,
                     transition: 'all var(--transition-fast)',
@@ -468,12 +322,6 @@ export default function DashboardLayout() {
             width: collapsed ? 'var(--sidebar-width-collapsed)' : 'var(--sidebar-width-expanded)'
           }}
         >
-          {/* Sidebar Menu Title (matches Chikoma's "Dashboard" section header) */}
-          {!collapsed && (
-            <div className="sidebar-section-title">
-              Dashboard
-            </div>
-          )}
 
           {/* Navigation Items */}
           <nav className="sidebar-nav">
@@ -587,25 +435,7 @@ export default function DashboardLayout() {
             <div className="page-title-banner-content">
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <h2 className="page-title-banner-title">{getPageTitle()}</h2>
-                {location.pathname === '/' && (
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                    color: 'var(--accent-success)',
-                    border: '1px solid rgba(16, 185, 129, 0.15)',
-                    padding: '3px 10px',
-                    borderRadius: '50px',
-                    fontSize: '10px',
-                    fontWeight: 800,
-                    letterSpacing: '0.05em'
-                  }}>
-                    <span style={{ marginRight: '6px', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
-                    NOC ACTIVE
-                  </div>
-                )}
               </div>
-              <span className="page-title-banner-subtitle">{getPhilosophySubtitle()}</span>
             </div>
             <div>
               <button 
@@ -628,8 +458,9 @@ export default function DashboardLayout() {
         <button
           type="button"
           onClick={() => setIsAiChatOpen(!isAiChatOpen)}
-          className={`ai-assistant-fab ${isAiChatOpen ? 'active' : ''}`}
-          title="Toggle AI Assistant"
+          className="ai-assistant-fab"
+          hidden={isAiChatOpen}
+          title="Ask about the network"
         >
           {isAiChatOpen ? (
             <span style={{ fontSize: '20px', fontWeight: 'bold' }}>×</span>
@@ -643,7 +474,7 @@ export default function DashboardLayout() {
           <div className="ai-chat-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
-              <span style={{ fontSize: '14px', fontWeight: 'bold', letterSpacing: '0.05em' }}>AI OPERATIONS ASSISTANT</span>
+              <span style={{ fontSize: '14px', fontWeight: 'bold', }}>Ask about the network</span>
             </div>
             <button
               type="button"
@@ -657,24 +488,24 @@ export default function DashboardLayout() {
           <div className="ai-chat-messages">
             {chatMessages.map((msg, index) => (
               <div key={index} className={`ai-chat-bubble ${msg.sender === 'user' ? 'user' : 'bot'}`}>
-                <div>{msg.text}</div>
+                <div>{String(msg.text).replace(/\*\*/g, '')}</div>
                 {msg.data && msg.data.length > 0 && (
                   <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '8px' }}>
                     {msg.data.map((item: any, idx: number) => (
-                      <div key={idx} style={{ fontSize: '11px', display: 'flex', justifyContent: 'space-between', backgroundColor: 'rgba(0,0,0,0.2)', padding: '4px 8px', borderRadius: '4px' }}>
-                        <span className="font-mono" style={{ fontWeight: 'bold', color: '#90CDF4' }}>{item.siteCode}</span>
+                      <div key={idx} style={{ fontSize: '12px', display: 'flex', justifyContent: 'space-between', backgroundColor: 'rgba(0,0,0,0.2)', padding: '4px 8px', borderRadius: 'var(--radius)' }}>
+                        <span className="num" style={{ fontWeight: 'bold', color: '#90CDF4' }}>{item.siteCode}</span>
                         <span style={{ color: 'var(--text-secondary)' }}>{item.activePower || item.status || item.severity || ''}</span>
-                        {item.fuelLevel && <span style={{ fontFamily: 'var(--font-mono)' }}>{item.fuelLevel}</span>}
+                        {item.fuelLevel && <span style={{ fontFamily: 'var(--num)' }}>{item.fuelLevel}</span>}
                       </div>
                     ))}
                   </div>
                 )}
                 {msg.suggestion && (
-                  <div style={{ marginTop: '8px', fontSize: '11px', fontStyle: 'italic', color: '#FCD34D', borderLeft: '2px solid #F59E0B', paddingLeft: '8px' }}>
-                    💡 <b>Recommendation</b>: {msg.suggestion}
+                  <div style={{ marginTop: '8px', fontSize: '12px', fontStyle: 'italic', color: '#FCD34D', borderLeft: '2px solid #F59E0B', paddingLeft: '8px' }}>
+                    {msg.suggestion}
                   </div>
                 )}
-                <div style={{ fontSize: '9px', opacity: 0.5, marginTop: '4px', textAlign: 'right' }}>
+                <div style={{ fontSize: '12px', opacity: 0.5, marginTop: '4px', textAlign: 'right' }}>
                   {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
@@ -692,7 +523,7 @@ export default function DashboardLayout() {
           <form onSubmit={handleSendChatMessage} className="ai-chat-input-area">
             <input
               type="text"
-              placeholder="Query offline, theft, SLA, power..."
+              placeholder="Which sites need attention?"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               className="ai-chat-input"
@@ -718,12 +549,6 @@ sidebarStyle.innerText = `
   }
   .dropdown-item-btn.danger:hover {
     background-color: rgba(239, 68, 68, 0.08) !important;
-  }
-  .topbar-search-input:focus {
-    width: 320px !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 0 12px rgba(255, 255, 255, 0.1) !important;
   }
 `
 document.head.appendChild(sidebarStyle)

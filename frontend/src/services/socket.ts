@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client'
+import { isDemo } from './api'
 
 const SOCKET_URL = (import.meta as any).env.VITE_API_URL || 'http://localhost:3001'
 
@@ -17,16 +18,15 @@ export function getSocket(): Socket {
 }
 
 export function connectSocket() {
+  if (isDemo) return
   const s = getSocket()
   if (!s.connected) {
     s.connect()
-    console.log('Socket.IO connecting...')
   }
 }
 
 export function disconnectSocket() {
   if (socket && socket.connected) {
     socket.disconnect()
-    console.log('Socket.IO disconnected.')
   }
 }

@@ -211,7 +211,7 @@ export default function TowerDetail() {
   if (isLoading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
-        <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>DECRYPTING TELEMETRY STACK...</h3>
+        <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
       </div>
     )
   }
@@ -247,12 +247,12 @@ export default function TowerDetail() {
           <div style={styles.titleWrapper}>
             <h1 style={styles.title}>{tower.name}</h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-              <span style={styles.siteCode} className="font-mono">{tower.siteCode}</span>
+              <span style={styles.siteCode} className="num">{tower.siteCode}</span>
               <span style={{ color: 'var(--text-tertiary)', fontSize: '12px' }}>•</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-secondary)' }}>
                 <Clock size={12} />
                 <span>Uptime:</span>
-                <span className="font-mono" style={{ fontWeight: 'bold', color: 'var(--accent-success)' }}>{uptimeString}</span>
+                <span className="num" style={{ fontWeight: 'bold', color: 'var(--accent-success)' }}>{uptimeString}</span>
               </div>
             </div>
           </div>
@@ -283,7 +283,7 @@ export default function TowerDetail() {
         <div style={styles.leftCol}>
           {/* Active Power feeds indicator */}
           <div className="card">
-            <h3 style={styles.cardTitle}>Automatic Infeed Switching</h3>
+            <h3 style={styles.cardTitle}>Power sources</h3>
             <div style={{ marginTop: '16px' }}>
               <PowerSourceIndicator
                 activeSource={tower.powerSource}
@@ -296,12 +296,12 @@ export default function TowerDetail() {
 
           {/* 24-Hour Infeed Power Draw Charts (Stacked Area Chart) */}
           <div className="card">
-            <h3 style={styles.cardTitle}>24-Hour Power Source Analytics</h3>
+            <h3 style={styles.cardTitle}>Power by source, 24 hours</h3>
             <div style={styles.chartWrapper}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ left: -10, right: 10, top: 10, bottom: 5 }}>
-                  <XAxis dataKey="timeLabel" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
-                  <YAxis unit="kW" style={{ fontSize: '11px', fill: 'var(--text-secondary)' }} />
+                  <XAxis dataKey="timeLabel" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
+                  <YAxis unit="kW" style={{ fontSize: '12px', fill: 'var(--text-secondary)' }} />
                   <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }} />
                   <Area type="monotone" dataKey="gridPower" name="National Grid" stroke="#3B82F6" fillOpacity={0.15} fill="rgba(59,130,246,0.15)" stackId="1" />
                   <Area type="monotone" dataKey="solarPower" name="Solar Array" stroke="#10B981" fillOpacity={0.15} fill="rgba(16,185,129,0.15)" stackId="1" />
@@ -313,10 +313,10 @@ export default function TowerDetail() {
 
           {/* Environmental Telemetry Dials */}
           <div className="card" style={styles.gaugesCard}>
-            <h3 style={styles.cardTitle}>Environmental cabinet parameters</h3>
+            <h3 style={styles.cardTitle}>Cabinet conditions</h3>
             <div style={styles.gaugesGrid}>
               <GaugeChart
-                title="Ambient Temp"
+                title="Outside temperature"
                 value={latestTelemetry?.ambientTemp || 0}
                 min={0}
                 max={50}
@@ -324,7 +324,7 @@ export default function TowerDetail() {
                 alertThreshold={35}
               />
               <GaugeChart
-                title="Enclosure Temp"
+                title="Cabinet temperature"
                 value={latestTelemetry?.equipmentTemp || 0}
                 min={0}
                 max={75}
@@ -332,7 +332,7 @@ export default function TowerDetail() {
                 alertThreshold={45}
               />
               <GaugeChart
-                title="Relative Humidity"
+                title="Humidity"
                 value={latestTelemetry?.humidity || 0}
                 unit="%"
                 alertThreshold={85}
@@ -347,10 +347,10 @@ export default function TowerDetail() {
           <div className={`card ${isSlaBreached ? 'alert-critical' : ''}`} style={styles.slaCard}>
             <div style={styles.slaHeader}>
               <Cpu size={24} color={isSlaBreached ? 'var(--accent-danger)' : 'var(--accent-success)'} />
-              <span style={styles.slaTitle}>SLA Target Rating</span>
+              <span style={styles.slaTitle}>Uptime</span>
             </div>
             <div style={styles.slaMetrics}>
-              <span style={{ ...styles.slaPercentage, color: isSlaBreached ? 'var(--accent-danger)' : 'var(--accent-success)' }} className="font-mono">
+              <span style={{ ...styles.slaPercentage, color: isSlaBreached ? 'var(--accent-danger)' : 'var(--accent-success)' }} className="num">
                 {slaPercentage}%
               </span>
               <span style={styles.slaThreshold}>Threshold: 99.50%</span>
@@ -358,7 +358,7 @@ export default function TowerDetail() {
             {isSlaBreached && (
               <div style={styles.slaWarning}>
                 <AlertTriangle size={16} />
-                <span>Site is breaching SLA. Penalties active.</span>
+                <span>Below target, so penalties apply.</span>
               </div>
             )}
           </div>
@@ -367,21 +367,21 @@ export default function TowerDetail() {
           <div className="card" style={styles.commercialCard}>
             <div style={styles.cardHeader}>
               <Coins size={20} color="var(--accent-info)" />
-              <h3 style={styles.cardTitle}>Commercial Revenue Profile</h3>
+              <h3 style={styles.cardTitle}>Revenue</h3>
             </div>
             <div style={styles.commGrid}>
               <div style={styles.commItem}>
-                <span style={styles.commLabel}>Active Co-tenants</span>
+                <span style={styles.commLabel}>Tenants</span>
                 <span style={styles.commValue}>{tower.tenants?.length || 0} Operators</span>
               </div>
               <div style={styles.commItem}>
-                <span style={styles.commLabel}>Tenancy Occupancy</span>
-                <span style={styles.commValue} className="font-mono">
+                <span style={styles.commLabel}>Space used</span>
+                <span style={styles.commValue} className="num">
                   {tower.tenants?.length || 0} / 5
                 </span>
               </div>
               <div style={styles.commItem}>
-                <span style={styles.commLabel}>Monthly Asset Yield</span>
+                <span style={styles.commLabel}>Monthly revenue</span>
                 <span style={{ ...styles.commValue, color: 'var(--accent-success)', fontWeight: 'bold' }}>
                   ${tower.tenants?.reduce((sum, t) => sum + t.monthlyRevenue, 0).toLocaleString()} /mo
                 </span>
@@ -390,14 +390,14 @@ export default function TowerDetail() {
 
             {/* List of active operators */}
             <div style={styles.operatorList}>
-              <h4 style={styles.operatorListTitle}>Active Leases</h4>
+              <h4 style={styles.operatorListTitle}>Tenants</h4>
               {tower.tenants?.length === 0 ? (
                 <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>No active operator leases.</span>
               ) : (
                 tower.tenants?.map(tenant => (
                   <div key={tenant.id} style={styles.operatorRow}>
                     <span style={styles.operatorName}>{tenant.clientName}</span>
-                    <span style={styles.operatorRevenue} className="font-mono">${tenant.monthlyRevenue.toLocaleString()}/mo</span>
+                    <span style={styles.operatorRevenue} className="num">${tenant.monthlyRevenue.toLocaleString()}/mo</span>
                   </div>
                 ))
               )}
@@ -407,7 +407,7 @@ export default function TowerDetail() {
             <div style={styles.opportunityBox}>
               <Sparkles size={16} color="var(--accent-warning)" />
               <div style={styles.opportunityText}>
-                <b>Capacity Opportunity</b>
+                <b>Free space</b>
                 <span>Space for {5 - (tower.tenants?.length || 0)} more tenant leases. Potential: +${((5 - (tower.tenants?.length || 0)) * 4800).toLocaleString()}/mo.</span>
               </div>
             </div>
@@ -415,7 +415,7 @@ export default function TowerDetail() {
 
           {/* Site Alert log feed */}
           <div className="card" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-            <h3 style={styles.cardTitle}>Active Site Alarms</h3>
+            <h3 style={styles.cardTitle}>Open alarms</h3>
             <div style={{ flexGrow: 1, marginTop: '12px' }}>
               <AlertFeed
                 alerts={alerts}
@@ -436,7 +436,7 @@ export default function TowerDetail() {
         <div style={styles.modalOverlay}>
           <div style={styles.modalCard} className="card">
             <div style={styles.modalHeader}>
-              <h3 style={styles.modalTitle}>Override Tower Configuration</h3>
+              <h3 style={styles.modalTitle}>Change tower settings</h3>
               <button 
                 type="button" 
                 onClick={() => setShowConfigModal(false)}
@@ -459,7 +459,7 @@ export default function TowerDetail() {
               </div>
 
               <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Operational Status</label>
+                <label style={styles.formLabel}>Status</label>
                 <select
                   value={configStatus}
                   onChange={(e) => setConfigStatus(e.target.value as TowerStatus)}
@@ -554,7 +554,6 @@ const styles: Record<string, React.CSSProperties> = {
   siteCode: {
     fontSize: '13px',
     color: 'var(--text-secondary)',
-    letterSpacing: '0.05em'
   },
   headerRight: {
     display: 'flex',
@@ -588,8 +587,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '15px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   chartWrapper: {
     height: '240px',
@@ -619,7 +616,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '13px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase'
   },
   slaMetrics: {
     display: 'flex',
@@ -629,7 +625,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   slaPercentage: {
     fontSize: '36px',
-    fontWeight: 900
+    fontWeight: 700
   },
   slaThreshold: {
     fontSize: '12px',
@@ -666,13 +662,12 @@ const styles: Record<string, React.CSSProperties> = {
     flexDirection: 'column',
     backgroundColor: 'var(--bg-primary)',
     padding: '10px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)'
   },
   commLabel: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase'
   },
   commValue: {
     fontSize: '14px',
@@ -690,8 +685,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '12px',
     fontWeight: 'bold',
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   operatorRow: {
     display: 'flex',
@@ -699,7 +692,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '13px',
     padding: '6px 8px',
     backgroundColor: 'var(--bg-tertiary)',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   operatorName: {
     fontWeight: 'bold',
@@ -714,7 +707,7 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: 'rgba(245, 158, 11, 0.08)',
     border: '1px solid rgba(245, 158, 11, 0.2)',
     padding: '12px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     alignItems: 'flex-start',
     marginTop: '8px'
   },
@@ -729,7 +722,6 @@ const styles: Record<string, React.CSSProperties> = {
     position: 'fixed',
     inset: 0,
     backgroundColor: 'var(--overlay-bg)',
-    backdropFilter: 'blur(4px)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -743,7 +735,6 @@ const styles: Record<string, React.CSSProperties> = {
     flexDirection: 'column',
     gap: '16px',
     border: '1px solid rgba(0, 51, 136, 0.45)',
-    boxShadow: '0 12px 50px rgba(0, 51, 136, 0.35)'
   },
   modalHeader: {
     display: 'flex',
@@ -781,7 +772,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   formInput: {
     padding: '10px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -789,7 +780,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   formSelect: {
     padding: '10px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',

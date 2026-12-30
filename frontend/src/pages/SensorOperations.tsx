@@ -115,7 +115,7 @@ export default function SensorOperations() {
       {/* Site Selector control bar */}
       <div style={styles.controlBar} className="card no-print">
         <div style={styles.selectorGroup}>
-          <label style={styles.selectorLabel}>Select Monitoring Site:</label>
+          <label style={styles.selectorLabel}>Tower:</label>
           <select
             value={selectedTowerId}
             onChange={(e) => setSelectedTowerId(e.target.value)}
@@ -131,7 +131,7 @@ export default function SensorOperations() {
 
         {currentTower && (
           <div style={styles.siteOverviewBadge}>
-            <span style={styles.badgeLabel}>Asset Health State:</span>
+            <span style={styles.badgeLabel}>Status:</span>
             <StatusBadge status={currentTower.status} />
           </div>
         )}
@@ -139,7 +139,7 @@ export default function SensorOperations() {
 
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-          <h3 className="font-mono" style={{ color: 'var(--text-secondary)' }}>CALCULATING environmental MATRIX...</h3>
+          <h3 className="num" style={{ color: 'var(--text-secondary)' }}>Loading…</h3>
         </div>
       ) : (
         <div style={styles.splitLayout}>
@@ -150,13 +150,12 @@ export default function SensorOperations() {
             {/* Environmental Dials gauges */}
             <div className="card" style={styles.gaugesCard}>
               <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Real-time cabinet parameters</h3>
-                <span style={styles.cardTag} className="font-mono">GAUGE READINGS</span>
+                <h3 style={styles.cardTitle}>Cabinet readings</h3>
               </div>
               
               <div style={styles.gaugesGrid}>
                 <GaugeChart
-                  title="Ambient Temp"
+                  title="Outside temperature"
                   value={ambientTemp}
                   min={0}
                   max={50}
@@ -164,7 +163,7 @@ export default function SensorOperations() {
                   alertThreshold={35}
                 />
                 <GaugeChart
-                  title="Cabinet Temp"
+                  title="Cabinet temperature"
                   value={enclosureTemp}
                   min={0}
                   max={75}
@@ -172,7 +171,7 @@ export default function SensorOperations() {
                   alertThreshold={45}
                 />
                 <GaugeChart
-                  title="Relative Humidity"
+                  title="Humidity"
                   value={humidity}
                   unit="%"
                   alertThreshold={85}
@@ -181,38 +180,6 @@ export default function SensorOperations() {
             </div>
 
             {/* Cabinet Server Racks Layout (Visual Rack Schematic) */}
-            <div className="card">
-              <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Cabinet Enclosure Slot Diagnostics</h3>
-                <span style={styles.cardTag} className="font-mono">8U Server Frame</span>
-              </div>
-
-              <div style={styles.rackCabinetContainer}>
-                {serverRacks.map(rack => {
-                  const isHot = rack.temp > 45
-                  return (
-                    <div key={rack.u} style={{
-                      ...styles.rackRow,
-                      borderLeftColor: isHot ? 'var(--accent-danger)' : 'var(--accent-success)'
-                    }}>
-                      <span className="font-mono" style={{ ...styles.rackUnit, color: isHot ? 'var(--accent-danger)' : 'var(--text-secondary)' }}>{rack.u}</span>
-                      <div style={styles.rackDetails}>
-                        <span style={styles.rackName}>{rack.name}</span>
-                        <div style={styles.rackSubtext}>
-                          <span>Temp: <b className="font-mono">{rack.temp.toFixed(1)}°C</b></span>
-                          <span style={{ margin: '0 8px' }}>•</span>
-                          <span>Cpu Load: <b className="font-mono">{rack.load}</b></span>
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '11px', fontWeight: 'bold', color: isHot ? 'var(--accent-danger)' : 'var(--accent-success)' }}>
-                        {isHot ? '⚠️ EXHALT' : '🟢 NORMAL'}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-
           </div>
 
           {/* RIGHT COLUMN: FIRE ALARMS & LIFE DIAGNOSTICS */}
@@ -221,55 +188,39 @@ export default function SensorOperations() {
             {/* Alarm loop status grid */}
             <div style={styles.kpiGrid}>
               <KPICard
-                title="Cabinet Health Score"
+                title="Cabinet health"
                 value={`${healthScore}%`}
                 icon={<Cpu size={18} />}
                 variant={healthScore > 90 ? 'success' : 'warning'}
-                subtext="Calculated from enclosure heat loads"
+                subtext="Based on cabinet temperature"
               />
               <KPICard
-                title="Fire Loop Status"
-                value={smokeActive ? 'ALARM' : 'SECURE'}
+                title="Smoke alarm"
+                value={smokeActive ? 'Alarm' : 'Clear'}
                 icon={<Flame size={18} />}
                 variant={smokeActive ? 'danger' : 'primary'}
-                subtext={smokeActive ? '🔥 Particulates detected!' : '🟢 Smoke sensors clear'}
+                subtext={smokeActive ? 'Smoke detected' : 'No smoke detected'}
               />
             </div>
 
             {/* Smart Sensors Loop States */}
             <div className="card">
-              <h3 style={styles.cardTitle}>Smart Sensor Loop States</h3>
+              <h3 style={styles.cardTitle}>Sensors</h3>
               <div style={styles.sensorStatesList}>
                 <div style={styles.sensorStateItem}>
                   <Zap size={18} color="var(--accent-primary)" />
                   <div style={styles.sensorItemText}>
-                    <span>Door Tamper Switch</span>
-                    <b>{doorOpen ? '🔴 CABINET DOOR OPENED' : '🟢 DOOR LATCHED SECURE'}</b>
-                  </div>
-                </div>
-
-                <div style={styles.sensorStateItem}>
-                  <Compass size={18} color="var(--accent-info)" />
-                  <div style={styles.sensorItemText}>
-                    <span>Rack Vibration Sensor</span>
-                    <b>🟢 ACCELEROMETER STABLE (0.01g)</b>
-                  </div>
-                </div>
-
-                <div style={styles.sensorStateItem}>
-                  <Activity size={18} color="var(--accent-success)" />
-                  <div style={styles.sensorItemText}>
-                    <span>Fan Cooler Exhaust RPM</span>
-                    <b>🟢 RPM ACTIVE (3200 RPM)</b>
+                    <span>Cabinet door</span>
+                    <b>{doorOpen ? 'Open' : 'Closed'}</b>
                   </div>
                 </div>
 
                 <div style={styles.sensorStateItem}>
                   <ShieldCheck size={18} color={motionDetected ? 'var(--accent-danger)' : 'var(--accent-success)'} />
                   <div style={styles.sensorItemText}>
-                    <span>Perimeter Motion Sensor</span>
+                    <span>Motion</span>
                     <b style={{ color: motionDetected ? 'var(--accent-danger)' : 'inherit' }}>
-                      {motionDetected ? '🔴 MOTION DETECTED IN SECTOR' : '🟢 RACK PERIMETER SECURE'}
+                      {motionDetected ? 'Movement detected' : 'None detected'}
                     </b>
                   </div>
                 </div>
@@ -277,19 +228,19 @@ export default function SensorOperations() {
             </div>
 
             <div className="card">
-              <h3 style={styles.cardTitle}>Predictive Failure Diagnostics</h3>
+              <h3 style={styles.cardTitle}>Failure risk</h3>
               <div style={styles.diagnosticGrid}>
                 <div style={styles.diagItem}>
-                  <span style={styles.diagLabel}>Battery Bank SoH</span>
+                  <span style={styles.diagLabel}>Battery health</span>
                   <span style={{ ...styles.diagValue, color: batterySoH < 85 ? 'var(--accent-danger)' : 'var(--accent-success)' }}>{batterySoH.toFixed(1)}%</span>
                 </div>
                 <div style={styles.diagItem}>
-                  <span style={styles.diagLabel}>Expected Lifespan</span>
+                  <span style={styles.diagLabel}>Expected battery life</span>
                   <span style={styles.diagValue}>{expectedLifespan}</span>
                 </div>
                 <div style={styles.diagItem}>
-                  <span style={styles.diagLabel}>Predictive Wear Factor</span>
-                  <span style={{ ...styles.diagValue, color: wearFactor > 30 ? 'var(--accent-warning)' : 'inherit' }}>{wearFactor}% wear</span>
+                  <span style={styles.diagLabel}>Battery wear</span>
+                  <span style={{ ...styles.diagValue, color: wearFactor > 30 ? 'var(--accent-warning)' : 'inherit' }}>{wearFactor}%</span>
                 </div>
               </div>
 
@@ -297,13 +248,13 @@ export default function SensorOperations() {
               <div style={styles.recommendationAlert}>
                 <AlertTriangle size={18} color="var(--accent-warning)" />
                 <div style={styles.recText}>
-                  <b>AI Maintenance Suggestion</b>
+                  <b>Suggested maintenance</b>
                   <span>
                     {batterySoH < 85
-                      ? 'Scheduler recommendation: Battery Bank State of Health has dropped below 85.0% threshold. Dispatch regional technician immediately for replacements.'
+                      ? 'Battery health is below 85%. Send a technician to replace it.'
                       : (enclosureTemp > 45 
-                        ? 'Scheduler recommendation: Clean enclosure cooling ventilation grids and inspect fan starter coils immediately.'
-                        : 'Air filter and loop parameters healthy. Schedule next general diagnostic sweep on next month patrol.')
+                        ? 'The cabinet is running hot. Clean the cooling vents.'
+                        : 'Nothing is needed. Check again on the next monthly visit.')
                     }
                   </span>
                 </div>
@@ -340,7 +291,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   selector: {
     padding: '8px 12px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)',
     color: 'var(--text-primary)',
@@ -396,7 +347,7 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: '12px',
     backgroundColor: '#030810',
     padding: '16px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)'
   },
   rackRow: {
@@ -404,12 +355,12 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     padding: '10px 14px',
     backgroundColor: 'var(--bg-secondary)',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius)',
     borderLeft: '4px solid var(--border-subtle)',
     justifyContent: 'space-between'
   },
   rackUnit: {
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 'bold',
     width: '24px'
   },
@@ -427,7 +378,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   rackSubtext: {
     display: 'flex',
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)'
   },
   kpiGrid: {
@@ -446,15 +397,13 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '14px',
     fontWeight: 700,
     color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   cardTag: {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     backgroundColor: 'var(--bg-primary)',
     padding: '2px 8px',
-    borderRadius: '4px'
+    borderRadius: 'var(--radius)'
   },
   sensorStatesList: {
     display: 'flex',
@@ -467,7 +416,7 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     gap: '12px',
     padding: '12px 16px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--bg-primary)',
     border: '1px solid var(--border-subtle)'
   },
@@ -487,15 +436,14 @@ const styles: Record<string, React.CSSProperties> = {
     flexDirection: 'column',
     backgroundColor: 'var(--bg-primary)',
     padding: '10px',
-    borderRadius: '6px',
+    borderRadius: 'var(--radius)',
     border: '1px solid var(--border-subtle)',
     alignItems: 'center'
   },
   diagLabel: {
-    fontSize: '10px',
+    fontSize: '12px',
     color: 'var(--text-secondary)',
     textAlign: 'center',
-    textTransform: 'uppercase'
   },
   diagValue: {
     fontSize: '13px',
@@ -508,7 +456,7 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: 'rgba(245, 158, 11, 0.06)',
     border: '1px solid rgba(245, 158, 11, 0.15)',
     padding: '12px',
-    borderRadius: '8px',
+    borderRadius: 'var(--radius)',
     marginTop: '16px',
     alignItems: 'flex-start'
   },

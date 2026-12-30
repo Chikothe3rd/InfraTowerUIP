@@ -21,7 +21,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: null,
   isAuthenticated: false,
-  theme: 'dark',
+  theme: 'light',
   isLoading: false,
   error: null,
 
@@ -67,7 +67,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   initAuth: () => {
     const token = localStorage.getItem('infratel_token')
     const userJson = localStorage.getItem('infratel_user')
-    const theme = (localStorage.getItem('infratel_theme') as 'dark' | 'light') || 'dark'
+    const theme = (localStorage.getItem('infratel_theme') as 'dark' | 'light') || 'light'
     
     // Set theme HTML attribute immediately
     document.documentElement.setAttribute('data-theme', theme)

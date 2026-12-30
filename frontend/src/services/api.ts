@@ -1,6 +1,14 @@
-const BASE_URL = (import.meta as any).env.VITE_API_URL || 'http://localhost:3001'
+import { demoRequest } from './demo'
+
+const env = (import.meta as any).env
+const BASE_URL = env.VITE_API_URL || 'http://localhost:3001'
+
+/** A production build with no backend address runs on demo data. */
+export const isDemo: boolean = env.VITE_DEMO === 'true' || (env.PROD && !env.VITE_API_URL)
 
 async function request(path: string, options: RequestInit = {}) {
+  if (isDemo) return demoRequest(path, options.method || 'GET', options.body ? JSON.parse(String(options.body)) : {})
+
   const token = localStorage.getItem('infratel_token')
   
   const headers = new Headers(options.headers || {})

@@ -95,7 +95,7 @@ export default function GaugeChart({
               color: isAlert ? 'var(--accent-danger)' : 'var(--text-primary)',
               animation: isAlert ? 'blink 1.5s infinite' : 'none'
             }} 
-            className="font-mono"
+            className="num"
           >
             {value.toFixed(1)}
           </span>
@@ -131,8 +131,6 @@ const styles: Record<string, React.CSSProperties> = {
     color: 'var(--text-secondary)',
     marginBottom: '8px',
     textAlign: 'center',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em'
   },
   gaugeWrapper: {
     position: 'relative',
@@ -157,7 +155,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   value: {
     fontSize: '26px',
-    fontWeight: 900,
+    fontWeight: 700,
     lineHeight: 1
   },
   unit: {
