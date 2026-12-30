@@ -58,7 +58,7 @@ The platform's features were designed as direct solutions to the operational pai
 
 ## 🚀 Quick Start (Sandbox)
 
-Start the entire platform (database, backend, intelligence, frontend) with a single command:
+First copy `.env.example` to `.env` and fill in the empty values. Then start the entire platform (database, backend, intelligence, frontend) with a single command:
 
 ```bash
 docker-compose up --build
