@@ -2,7 +2,7 @@
 
 A dashboard that puts the power, fuel, security and tenants of telecom towers on one screen. Built for the INFRATEL and UNZA iHub Hackathon.
 
-**Live demo:** https://infra-tower-uip-chikoma.vercel.app (runs on made-up data; sign in with the password already filled in)
+**Live demo:** https://infratower-chikoma.vercel.app (runs on made-up data; sign in with the password already filled in)
 
 ![The overview page: readings, a map of sites and recommendations](docs/screenshot.png)
 
