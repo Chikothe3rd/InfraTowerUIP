@@ -27,175 +27,6 @@ interface CctvFeedProps {
   siteCode: string
 }
 
-function CctvFeed({ id, label, motionActive, siteCode }: CctvFeedProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const [streamUrl, setStreamUrl] = useState('')
-  const [showConfig, setShowConfig] = useState(false)
-  const [fps, setFps] = useState(25)
-  const [bitrate, setBitrate] = useState(1240)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setBitrate(1200 + Math.floor(Math.random() * 80))
-      setFps(24 + Math.floor(Math.random() * 3))
-    }, 1500)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    let animationId: number
-    let scanlineY = 0
-
-    const render = () => {
-      const w = canvas.width
-      const h = canvas.height
-
-      ctx.fillStyle = '#02070e'
-      ctx.fillRect(0, 0, w, h)
-
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.05)'
-      ctx.lineWidth = 1
-      const gridSize = 20
-      for (let x = 0; x < w; x += gridSize) {
-        ctx.beginPath()
-        ctx.moveTo(x, 0)
-        ctx.lineTo(x, h)
-        ctx.stroke()
-      }
-      for (let y = 0; y < h; y += gridSize) {
-        ctx.beginPath()
-        ctx.moveTo(0, y)
-        ctx.lineTo(w, y)
-        ctx.stroke()
-      }
-
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)'
-      ctx.beginPath()
-      ctx.arc(w / 2, h / 2, 20, 0, Math.PI * 2)
-      ctx.stroke()
-
-      ctx.beginPath()
-      ctx.moveTo(w / 2 - 30, h / 2)
-      ctx.lineTo(w / 2 + 30, h / 2)
-      ctx.moveTo(w / 2, h / 2 - 30)
-      ctx.lineTo(w / 2, h / 2 + 30)
-      ctx.stroke()
-
-      scanlineY = (scanlineY + 0.8) % h
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.08)'
-      ctx.fillRect(0, scanlineY, w, 2)
-
-      const gradient = ctx.createRadialGradient(w / 2, h / 2, w / 4, w / 2, h / 2, w / 2)
-      gradient.addColorStop(0, 'transparent')
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.8)')
-      ctx.fillStyle = gradient
-      ctx.fillRect(0, 0, w, h)
-
-      if (motionActive) {
-        const blink = Math.floor(Date.now() / 300) % 2 === 0
-        if (blink) {
-          ctx.strokeStyle = '#EF4444'
-          ctx.lineWidth = 3
-          ctx.strokeRect(10, 10, w - 20, h - 20)
-
-          ctx.fillStyle = '#EF4444'
-          ctx.font = 'bold 11px monospace'
-          ctx.fillText('MOTION ALARM ACTIVE', 20, 30)
-          
-          ctx.strokeRect(w / 2 - 40, h / 2 - 40, 80, 80)
-          ctx.fillText('TARGET LOCK: ANOMALY', w / 2 - 60, h / 2 - 50)
-        }
-      } else {
-        ctx.fillStyle = '#10B981'
-        ctx.font = '9px monospace'
-        ctx.fillText('SCANNING SECTOR...', 20, 30)
-      }
-
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.6)'
-      ctx.font = '9px monospace'
-      ctx.fillText(`CAM_0${id}_UP=${siteCode}`, 15, h - 25)
-      ctx.fillText(`FPS: ${fps} | RATE: ${bitrate} kb/s`, 15, h - 12)
-      ctx.fillText(`LATENCY: 118ms`, w - 110, h - 12)
-
-      animationId = requestAnimationFrame(render)
-    }
-
-    render()
-    return () => cancelAnimationFrame(animationId)
-  }, [motionActive, id, siteCode, fps, bitrate])
-
-  return (
-    <div style={{ position: 'relative', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius)', overflow: 'hidden', backgroundColor: '#02070e' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 10, position: 'relative' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span className="cctv-rec-dot" style={{ display: 'inline-block', width: '6px', height: '6px', backgroundColor: '#EF4444', borderRadius: '50%' }}></span>
-          <span style={{ fontSize: '12px', color: '#FFFFFF', fontWeight: 'bold' }}>{label}</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '12px', color: '#10B981', fontWeight: 'bold' }}>● LIVE</span>
-          <button
-            type="button"
-            onClick={() => setShowConfig(!showConfig)}
-            style={{ background: 'none', border: 'none', color: 'rgba(255, 255, 255, 0.6)', cursor: 'pointer', fontSize: '12px', padding: 0 }}
-          >
-            ⚙️
-          </button>
-        </div>
-      </div>
-
-      {showConfig && (
-        <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(2, 7, 14, 0.95)', zIndex: 20, display: 'flex', flexDirection: 'column', padding: '16px', gap: '10px', justifyContent: 'center' }}>
-          <span style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-primary)' }}>Configure IP Camera Stream:</span>
-          <input
-            type="text"
-            placeholder="rtsp://admin:pass@192.168.10.120:554/h264"
-            value={streamUrl}
-            onChange={(e) => setStreamUrl(e.target.value)}
-            style={{ width: '100%', padding: '6px 10px', fontSize: '12px', borderRadius: 'var(--radius)', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none' }}
-          />
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (streamUrl) {
-                  alert(`Mounting external IP stream: ${streamUrl}`);
-                }
-                setShowConfig(false);
-              }}
-              style={{ padding: '3px 8px', fontSize: '12px' }}
-            >
-              Mount Source
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setShowConfig(false)}
-              style={{ padding: '3px 8px', fontSize: '12px' }}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {streamUrl ? (
-        <div style={{ height: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '12px', color: '#10B981', }} className="num">▶ MOUNTED: {streamUrl.slice(0, 24)}...</span>
-          <span style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.4)' }}>UPLINK BITRATE: {bitrate} kb/s</span>
-        </div>
-      ) : (
-        <canvas ref={canvasRef} width="280" height="140" style={{ width: '100%', display: 'block', height: '140px' }} />
-      )}
-    </div>
-  )
-}
-
 export default function SecurityOperationsCenter() {
   const [towers, setTowers] = useState<Tower[]>([])
   const [selectedTowerId, setSelectedTowerId] = useState<string>('')
@@ -207,12 +38,6 @@ export default function SecurityOperationsCenter() {
   const [activeTab, setActiveTab] = useState<'ALL' | 'CRITICAL' | 'ACK' | 'RESOLVED'>('ALL')
 
   // Access Logs mock list (Lusaka node auth swipes)
-  const [accessHistory, setAccessHistory] = useState<any[]>([
-    { id: 'a1', user: 'technician_lungu', time: '22:15 CAT', auth: true, details: 'Regular preventive diagnostic scan.' },
-    { id: 'a2', user: 'contractor_banda', time: '18:42 CAT', auth: true, details: 'Solar array surface clean wipe.' },
-    { id: 'a3', user: 'unknown_uid_884f', time: '02:15 CAT', auth: false, details: 'Breach warning: failed cabinet latch keycode.' },
-    { id: 'a4', user: 'security_supervisor', time: '14:20 CAT', auth: true, details: 'Standard patrol round check.' }
-  ])
 
   const selectedTowerIdRef = useRef(selectedTowerId)
   useEffect(() => {
@@ -274,19 +99,6 @@ export default function SecurityOperationsCenter() {
         setSecurityScore(score => Math.max(50, score - 15))
       }
 
-      // If intrusion-related, add warning swipe trace to access logs
-      if (data.type === 'UNAUTHORIZED_ACCESS' || data.type === 'INTRUSION') {
-        setAccessHistory(prev => [
-          {
-            id: Math.random().toString(),
-            user: 'UNKNOWN_INTRUDER',
-            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' CAT',
-            auth: false,
-            details: data.message
-          },
-          ...prev.slice(0, 5)
-        ])
-      }
     }
 
     socket.on('alert:new', handleAlert)
