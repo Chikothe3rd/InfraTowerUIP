@@ -52,3 +52,7 @@ The dashboard opens at `http://localhost:5173` and the API at `http://localhost:
 ## Limits
 
 Sign-in uses two fixed accounts with passwords set in `.env`, so it needs real user accounts before anyone relies on it. Readings come from a simulator, not real towers.
+
+## How it was built
+
+The interface was redesigned and bugs were fixed in December 2026 with help from Claude, an AI assistant.
