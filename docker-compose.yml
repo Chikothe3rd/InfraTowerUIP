@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-infratel}
       POSTGRES_USER: ${POSTGRES_USER:-infratel}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-infratel_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "5432:5432"
     volumes:
@@ -29,9 +29,11 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-infratel}:${POSTGRES_PASSWORD:-infratel_secret}@db:5432/${POSTGRES_DB:-infratel}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-infratel}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-infratel}
       PORT: 3001
-      JWT_SECRET: ${JWT_SECRET:-infratel_secret_token_2026}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?Set OPERATOR_PASSWORD in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       NODE_ENV: development
     volumes:
       - ./backend:/app
@@ -48,7 +50,7 @@ services:
       backend:
         condition: service_started
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-infratel}:${POSTGRES_PASSWORD:-infratel_secret}@db:5432/${POSTGRES_DB:-infratel}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-infratel}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-infratel}
       BACKEND_URL: http://backend:3001
     volumes:
       - ./intelligence:/app

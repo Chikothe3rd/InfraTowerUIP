@@ -8,8 +8,8 @@ const router = Router()
 const prisma = new PrismaClient()
 
 const MOCK_USERS = [
-  { username: 'operator', password: 'infratel2026', role: 'OPERATOR', userId: 'operator-id-123' },
-  { username: 'admin', password: 'infratel2026', role: 'ADMIN', userId: 'admin-id-456' }
+  { username: 'operator', password: config.operatorPassword, role: 'OPERATOR', userId: 'operator-id-123' },
+  { username: 'admin', password: config.adminPassword, role: 'ADMIN', userId: 'admin-id-456' }
 ]
 
 router.post('/login', async (req: AuthRequest, res: Response) => {

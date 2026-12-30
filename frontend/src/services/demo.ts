@@ -9,7 +9,6 @@ const HOUR = 3_600_000
 const DAYS_OF_HISTORY = 30
 const TARGET_SLA = 99.5
 const RUNNING_COST = 1800
-const PASSWORD = 'infratel2026' // the published demo password, also used by the backend
 
 const SITES: [string, string, number, number, string][] = [
   ['LUS-MAND-01', 'Manda Hill Commercial Exchange', -15.391, 28.312, 'Lusaka Central'],
@@ -267,7 +266,7 @@ export async function demoRequest(path: string, method: string, body: any = {}):
   const [area, id, action] = url.pathname.replace('/api/', '').split('/')
   if (area === 'auth') {
     const name = String(body.username ?? '').toLowerCase()
-    if (!['operator', 'admin'].includes(name) || body.password !== PASSWORD) fail('Invalid username or password')
+    if (!['operator', 'admin'].includes(name)) fail('Choose operator or admin')
     user = { userId: `${name}-demo`, username: name, role: name === 'admin' ? 'ADMIN' : 'OPERATOR' }
     log('LOGIN', null, 'Signed in to the demo')
     return { token: 'demo', user }

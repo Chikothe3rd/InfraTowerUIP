@@ -3,13 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth-store'
 import { isDemo } from '../services/api'
 
-const DEMO_PASSWORD = 'infratel2026'
-
 export default function LoginPage() {
   const navigate = useNavigate()
   const { login, isAuthenticated, error, isLoading } = useAuthStore()
   const [username, setUsername] = useState('operator')
-  const [password, setPassword] = useState(DEMO_PASSWORD)
+  const [password, setPassword] = useState('')
 
   useEffect(() => {
     if (isAuthenticated) navigate('/')
@@ -34,12 +32,14 @@ export default function LoginPage() {
           <label><input type="radio" name="role" checked={username === 'operator'} onChange={() => setUsername('operator')} /> Operator: live sites and alerts</label>
           <label><input type="radio" name="role" checked={username === 'admin'} onChange={() => setUsername('admin')} /> Administrator: reports and audit log</label>
         </fieldset>
-        <label className="login-field">Password
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
-        </label>
+        {!isDemo && (
+          <label className="login-field">Password
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+          </label>
+        )}
         {error && <p role="alert" className="login-error">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={isLoading}>{isLoading ? 'Signing in…' : 'Sign in'}</button>
-        {isDemo && <p>This demo uses made-up data. The password is filled in for you.</p>}
+        {isDemo && <p>This demo uses made-up data and needs no password.</p>}
       </form>
     </main>
   )

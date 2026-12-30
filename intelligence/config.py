@@ -2,10 +2,7 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", 
-    "postgresql://infratel:infratel_secret@db:5432/infratel"
-)
+DATABASE_URL = os.environ["DATABASE_URL"]  # set in .env, see .env.example
 BACKEND_URL = os.getenv("BACKEND_URL", "http://backend:3001")
 
 # Create connection engine
