@@ -4,6 +4,8 @@ A dashboard that puts the power, fuel, security and tenants of telecom towers on
 
 **Live demo:** https://infra-tower-uip-chikoma.vercel.app (runs on made-up data; sign in with the password already filled in)
 
+![The overview page: readings, a map of sites and recommendations](docs/screenshot.png)
+
 ## The problem
 
 Operators who look after telecom towers often watch separate systems for power, security and business data. When a generator starts, a door opens and a cabinet overheats at once, it is hard to see which matters most. InfraTower shows them together, with the most urgent site first.
